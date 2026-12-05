@@ -35,6 +35,8 @@ a{color:var(--teal)}
 .top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 .top h1{font-size:clamp(30px,4vw,48px);max-width:24ch}
 .top p{margin:10px 0 18px;max-width:62ch;color:var(--mute)}
+.top p.disc{margin-top:-8px;font-size:14px;font-weight:600;color:var(--ink);border-left:3px solid var(--claret);padding-left:10px}
+.big .gain b{font-size:clamp(24px,3vw,32px)}
 .views{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
 .views button,.btn{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -46,6 +48,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <div>
       <h1 id="headline">Setting up in New Jersey: cost and state support</h1>
       <p>Enter the plan for an office, warehouse or plant. The page estimates year-one running costs and matches current NJEDA programmes, with the rules that decide eligibility. Prepared by Choose New Jersey, UK &amp; Ireland.</p>
+      <p class="disc">This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.</p>
     </div>
     <div class="views" role="group" aria-label="View">
       <button id="vClient" aria-pressed="true">Client view</button>
@@ -182,7 +185,7 @@ input,select{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:8px 1
     <section class="result" aria-live="polite">
       <div class="big">
         <div class="cost"><b id="yr1" class="num">–</b><span>Estimated year-one running cost (salaries, employer costs, space)</span></div>
-        <div class="gain"><b id="incv" class="num">–</b><span id="incl">Potential state tax credits and grants (likely fits)</span></div>
+        <div class="gain"><b id="incv" class="num">–</b><span id="incl">NJEDA programmes that are likely fits</span></div>
       </div>
       <div>
         <h3 style="margin-bottom:8px">Where year one goes</h3>
@@ -190,9 +193,9 @@ input,select{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:8px 1
         <div class="legend" id="legend" style="margin-top:8px"></div>
       </div>
       <div>
-        <h3 style="margin-bottom:8px">State support in view</h3>
-        <div class="inc" id="incBars"></div>
-        <p class="small" style="margin:8px 0 0">Light bar: low to high estimate. Credits and grants only; loans and equity are listed below as access to capital, not added in.</p>
+        <h3 style="margin-bottom:8px">Programmes to look at first</h3>
+        <ul class="inc" id="incBars" style="margin:0;padding-left:18px"></ul>
+        <p class="small" style="margin:8px 0 0">Full rules for each programme are listed below. Award amounts depend on NJEDA's own assessment.</p>
       </div>
     </section>
   </div>
@@ -286,13 +289,14 @@ td.r,th.r{text-align:right}
 </section>
 
 <footer class="band small" style="border-top:1px solid var(--rule)">
-  <div class="wrap">Estimates only, not legal or tax advice. Programme rules change, so confirm with the NJEDA programme contact before a client relies on a figure. Rents: Cushman &amp; Wakefield MarketBeat, Q3 2026. Wages: BLS OEWS, May 2025. Employer costs: BLS ECEC, March 2026.</div>
+  <div class="wrap"><strong>This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.</strong> Cost figures are estimates. Programme rules change, and NJEDA decides eligibility and award amounts, so confirm with the NJEDA programme contact before relying on anything here. Rents: Cushman &amp; Wakefield MarketBeat, Q3 2026. Wages: BLS OEWS, May 2025. Employer costs: BLS ECEC, March 2026.</div>
 </footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DISC='This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.';
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 const short=n=>n>=1e9?'$'+(n/1e9).toFixed(1)+'bn':n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:1)+'m':n>=1e3?'$'+Math.round(n/1e3)+'k':'$'+Math.round(n);
 
@@ -493,18 +497,15 @@ function calc(){
     `<div><span>Rent used</span><b class="num">$${r.toFixed(2)}/sq ft${fb?' (region avg)':''}</b></div><div><span>Year one incl. CAPEX</span><b class="num">${fmt(run+pr.capex)}</b></div>`;
   const res=PROGS.map(g=>({g,...g.test(pr)})).sort((a,b)=>ORDER[a.fit]-ORDER[b.fit]);
   const shown=res.filter(x=>x.fit!='no'||['emerge','nextmfg','nol','angelmatch','angelcredit','evergreen'].includes(x.g.id));
-  const grants=res.filter(x=>x.val&&!x.capital&&x.fit!='no'&&x.fit!='closed');
-  const lo=grants.filter(x=>x.fit=='yes').reduce((a,x)=>a+x.val.lo,0),hi=grants.filter(x=>x.fit=='yes').reduce((a,x)=>a+x.val.hi,0);
-  $('incv').textContent=hi?`${short(lo)}–${short(hi)}`:'$0';
-  $('incl').textContent=hi?'State tax credits and grants from likely fits, over their full terms':'No tax credit or grant is a likely fit yet; see possible fits below';
-  const mx=Math.max(1,...grants.map(x=>x.val.hi));
-  $('incBars').innerHTML=grants.length?grants.map(x=>`<div class="incrow"><span>${esc(x.g.name.split(' (')[0])}</span><span class="track"><i style="left:${x.val.lo/mx*100}%;width:${Math.max(.6,(x.val.hi-x.val.lo)/mx*100)}%"></i><i style="left:${x.val.lo/mx*100}%;width:.8%"></i></span><b class="num">${x.val.lo&&x.val.lo!=x.val.hi?short(x.val.lo)+'–':'up to '}${short(x.val.hi)}</b></div>`).join(''):'<p class="small">Nothing to chart yet.</p>';
   const nYes=res.filter(x=>x.fit=='yes').length,nMay=res.filter(x=>x.fit=='maybe').length;
+  const top=res.filter(x=>x.fit=='yes'||x.fit=='maybe');
+  $('incv').textContent=`${nYes} likely, ${nMay} to check`;
+  $('incl').textContent='NJEDA programmes matched to this plan';
+  $('incBars').innerHTML=top.length?top.map(x=>`<li><b>${esc(x.g.name.split(' (')[0])}</b> <span class="small">${LABEL[x.fit]} · ${esc(x.g.kind)}</span></li>`).join(''):'<li class="small">No programme is a fit on these figures yet.</li>';
   $('progHead').textContent=`${nYes} likely ${nYes==1?'fit':'fits'} and ${nMay} to check for ${pr.co}`;
-  $('headline').textContent=`${pr.co} in New Jersey: about ${short(run)} a year${hi?`, ${short(lo)}–${short(hi)} in state support in view`:''}`;
+  $('headline').textContent=`${pr.co} in New Jersey: about ${short(run)} a year to run`;
   $('progs').innerHTML=shown.map(x=>`<article class="card"><div><span class="chip f-${x.fit}">${LABEL[x.fit]}</span> <span class="small">${esc(x.g.kind)}</span></div>
     <h3><a href="${x.g.url}" target="_blank" rel="noopener">${esc(x.g.name)}</a></h3><p style="margin:0;font-size:15px">${esc(x.g.what)}</p>
-    ${x.val?`<div><span class="val num">${x.val.lo&&x.val.lo!=x.val.hi?short(x.val.lo)+'–':'Up to '}${short(x.val.hi)}</span> <span class="small">${esc(x.val.note)}</span></div>`:x.valNote?`<div class="small">${esc(x.valNote)}</div>`:''}
     ${x.why.length?`<div class="why">${x.why.map(esc).join('. ')}.</div>`:''}
     ${x.g.rules.length?`<details><summary>Rules that decide it</summary><ul>${x.g.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>`:''}
     <div class="src notes-only">${esc(x.g.src)}</div></article>`).join('');
@@ -520,15 +521,15 @@ function calc(){
     'Tell the CNJ team the dates so they can line up site visits and meetings around events.'].map(t=>`<li>${esc(t)}</li>`).join('');
   /* notes */
   $('handoff').innerHTML=[`Exact NJ municipality or shortlist, to check Emerge location tier and Opportunity Zone status`,`Competing states and decision date (Emerge material-factor test)`,`US headcount and NJ residency of hires (NOL, Angel tax credit and Angel Match tests use NJ shares)`,`Round timing, instrument and lead investor; whether the lead could become a Qualified Venture Firm`,`Planned median salary against the county median`,`Whether a US entity exists and is registered with NJ Treasury (tax clearance is needed for most programmes)`].map(t=>`<li>${esc(t)}</li>`).join('');
-  last={pr,run,sal,emp,space,r,res:shown,lo,hi,tabs,mName};
+  last={pr,run,sal,emp,space,r,res:shown,tabs,mName};
 }
 $('srcList').innerHTML=['NJEDA programme pages (njeda.gov), checked 5 Dec 2026','Project files: Next NJ Manufacturing overview, NOL At a Glance (29 Jun 2026) and FAQ (3 Aug 2026), Angel Investor Tax Credit brochure (Jun 2026) and FAQ, Angel Match checklist and FAQ (Jun 2026), Evergreen FAQ (6 Jul 2026)','Cushman & Wakefield New Jersey Office and Industrial MarketBeat, Q3 2026; Philadelphia Industrial and Suburban Office MarketBeat, Q3 2026 (Southern NJ)','BLS OEWS May 2025 metro releases: New York–Newark–Jersey City, Trenton–Princeton, Philadelphia–Camden–Wilmington','BLS Employer Costs for Employee Compensation, March 2026 (Middle Atlantic)','NJ Business Events Directory, jersey-event-scout.lovable.app'].map(t=>`<li>${esc(t)}</li>`).join('');
 
 function summary(){
   const L=last,p=L.pr;const o=[`${p.co}: New Jersey setup summary (estimates)`,``,`Plan: ${p.jobs} NJ hires, ${p.sqft.toLocaleString()} sq ft ${({office:'office',wd:'warehouse',mf:'manufacturing',ht:'R&D/flex'})[p.ftype]} at ${p.loc}, sector: ${p.sec[1]}`,
-  `Year-one running cost: ${fmt(L.run)} (salaries ${fmt(L.sal)}, employer costs ${fmt(L.emp)}, space ${fmt(L.space)} at $${L.r.toFixed(2)}/sq ft)`,p.capex?`CAPEX: ${fmt(p.capex)}`:'',`Credits and grants from likely fits: ${L.hi?short(L.lo)+'–'+short(L.hi):'none yet'}`,``,`Programmes:`];
-  L.res.forEach(x=>o.push(`- ${x.g.name}: ${LABEL[x.fit]}${x.val?` (${x.val.lo&&x.val.lo!=x.val.hi?short(x.val.lo)+'–':'up to '}${short(x.val.hi)})`:''}${x.why.length?'. '+x.why.join('; '):''}`));
-  o.push('',`Events: ${p.visit?'visit '+L.mName+'; ':''}directory tabs ${L.tabs.join(', ')}: https://jersey-event-scout.lovable.app/`,'','Sources: NJEDA (checked 5 Dec 2026); C&W MarketBeat Q3 2026; BLS OEWS May 2025; BLS ECEC Mar 2026. Not legal or tax advice.');
+  `Year-one running cost: ${fmt(L.run)} (salaries ${fmt(L.sal)}, employer costs ${fmt(L.emp)}, space ${fmt(L.space)} at $${L.r.toFixed(2)}/sq ft)`,p.capex?`CAPEX: ${fmt(p.capex)}`:'',``,`Programmes:`];
+  L.res.forEach(x=>o.push(`- ${x.g.name}: ${LABEL[x.fit]}${x.why.length?'. '+x.why.join('; '):''}`));
+  o.push('',`Events: ${p.visit?'visit '+L.mName+'; ':''}directory tabs ${L.tabs.join(', ')}: https://jersey-event-scout.lovable.app/`,'','Sources: NJEDA (checked 5 Dec 2026); C&W MarketBeat Q3 2026; BLS OEWS May 2025; BLS ECEC Mar 2026.','',DISC);
   return o.filter((l,i)=>l!==''||o[i-1]!=='').join('\n');
 }
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy summary',1800)};
