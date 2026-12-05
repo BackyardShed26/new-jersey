@@ -38,7 +38,6 @@ All figures sit near the top of the `<script>` block in `index.html`:
 | Industrial rents (manufacturing, R&D/flex, warehouse) | `IND` | Cushman & Wakefield NJ Industrial MarketBeat; Philadelphia Industrial for South NJ | Q3 2026 |
 | NJ totals used as a fallback | `NJTOT` | Cushman & Wakefield | Q3 2026 |
 | Mean hourly wages by role type and area | `ROLES` | BLS OEWS metro releases (NY–Newark–Jersey City, Trenton–Princeton, Philadelphia–Camden–Wilmington) | May 2025 |
-| Benefits and employer taxes uplift | `uplift` input, default 46.5 | BLS ECEC, Middle Atlantic | March 2026 |
 | Programme rules and statuses | `PROGS` | njeda.gov and NJEDA programme documents | 5 Dec 2026 |
 
 When Cushman & Wakefield publishes a new quarter, update `OFF`, `IND` and `NJTOT` and the "Q3 2026" labels. Search the file for `Q3 2026` and `5 Dec` / `5 December 2026` to find every date label.
