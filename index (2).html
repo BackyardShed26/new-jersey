@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NJ Setup Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a site-selection brief a client can act on, newspaper graphics-desk calm
+   IDEA an incentives term sheet: inputs on the left, the live costed answer on the right
+   PICTURE year-one cost drawn as one long stacked bar, incentive values as ruled rows beside it
+   COLOUR pale pink ground, ink, teal for money in, claret for cost and warnings
+   TYPE Libre Franklin 800 display + Libre Franklin text
+   LAYOUT laptop: inputs column | result column; phone: title, result, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff1ec,#271d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5b4f4a,#b9aaa3);--rule:light-dark(#e4b9ad,#4a3832);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#e0507f);--amber:light-dark(#8a5a00,#e0a83a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px;letter-spacing:-.01em}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--mute)}
+a{color:var(--teal)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--rule);padding-bottom:0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,48px);max-width:24ch}
+.top p{margin:10px 0 18px;max-width:62ch;color:var(--mute)}
+.top p.disc{margin-top:-8px;font-size:14px;font-weight:600;color:var(--ink);border-left:3px solid var(--claret);padding-left:10px}
+.big .gain b{font-size:clamp(24px,3vw,32px)}
+.views{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.views button,.btn{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn.fill{background:var(--teal);border-color:var(--teal);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1 id="headline">Setting up in New Jersey: cost and state support</h1>
+      <p>Enter the plan for an office, warehouse or plant. The page estimates year-one running costs and matches current NJEDA programmes, with the rules that decide eligibility. Prepared by Choose New Jersey, UK &amp; Ireland.</p>
+      <p class="disc">This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.</p>
+    </div>
+    <div class="views" role="group" aria-label="View">
+      <button id="vClient" aria-pressed="true">Client view</button>
+      <button id="vNotes" aria-pressed="false">CNJ notes</button>
+      <button id="copy" class="btn fill">Copy summary</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.inputs{display:grid;gap:14px}
+fieldset{border:1px solid var(--rule);background:var(--panel);border-radius:8px;padding:14px 16px 16px;margin:0;display:grid;gap:12px}
+legend{font-weight:800;font-size:17px;padding:0 6px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+input,select{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:100%}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500}
+.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--teal)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;font:600 14px "Libre Franklin",sans-serif;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dep[hidden]{display:none}
+.roles{display:grid;gap:8px}
+.role{display:grid;grid-template-columns:minmax(0,1fr) 5em 7.5em 44px;gap:6px;align-items:center}
+.role button{min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--claret);border-radius:6px;font-size:20px;cursor:pointer}
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) 5em 7.5em 44px;gap:6px;font-size:13px;color:var(--mute)}
+.result{position:sticky;top:12px;display:grid;gap:18px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px 24px;border-top:3px solid var(--ink);padding-top:12px}
+.big b{display:block;font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.big span{font-size:14px;color:var(--mute)}
+.cost b{color:var(--claret)}.gain b{color:var(--teal)}
+.stackbar{display:flex;height:56px;border-radius:4px;overflow:hidden;background:var(--panel)}
+.stackbar div{height:100%;transition:flex-basis .4s ease}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:6px 18px;font-size:14px}
+.legend div{display:flex;gap:8px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--rule);padding:4px 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.inc{display:grid;gap:4px}
+.incrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:18px;background:var(--panel);border-radius:3px}
+.track i{position:absolute;top:0;bottom:0;background:var(--teal);border-radius:3px;opacity:.35}
+.track i+i{opacity:1}
+.mobres{display:none}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}}
+@media(max-width:600px){.role,.rhead{grid-template-columns:minmax(0,1fr) 4.2em 6.5em 44px}.incrow{grid-template-columns:minmax(0,1fr) auto}.incrow .track{grid-column:1/-1;order:3}}
+</style>
+<main class="band">
+  <div class="wrap main">
+    <form class="inputs" id="f" autocomplete="off">
+      <p class="small" id="sampleNote">Opens with a sample company (a UK medtech, 25 staff, Central NJ office). Replace with the prospect's numbers.</p>
+      <fieldset>
+        <legend>Company</legend>
+        <div class="row2">
+          <label>Company name<input id="co" value="Sample Medtech Ltd"></label>
+          <label>Headquarters<select id="hq"><option value="uk">United Kingdom</option><option value="ie">Ireland</option><option value="intl">Other, outside the US</option><option value="us">United States</option></select></label>
+        </div>
+        <label>Industry / sector<select id="sector"></select></label>
+        <div class="row2">
+          <label>Years since founded<input id="age" type="number" min="0" step="1" value="6"></label>
+          <label>Staff outside NJ today<input id="outside" type="number" min="0" step="1" value="40"></label>
+          <label>Revenue, last 12 months ($)<input id="rev" type="number" min="0" step="10000" value="2500000"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="loss" checked>Loss-making for each of the last 2 years</label>
+        <label class="chk"><input type="checkbox" id="ip" checked>Holds patents, copyrights or exclusive licences</label>
+        <label class="chk"><input type="checkbox" id="mwbe">NJ-certified minority- or women-owned business (or will apply)</label>
+        <label class="chk"><input type="checkbox" id="compete" checked>Also weighing another US state for this project</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Facility</legend>
+        <div class="seg" id="ftype" role="group" aria-label="Facility type">
+          <button type="button" data-v="office" aria-pressed="true">Office</button>
+          <button type="button" data-v="wd" aria-pressed="false">Warehouse</button>
+          <button type="button" data-v="mf" aria-pressed="false">Manufacturing</button>
+          <button type="button" data-v="ht" aria-pressed="false">R&amp;D / flex</button>
+        </div>
+        <label>Location (C&amp;W Q3 2026 MarketBeat)<select id="loc"></select></label>
+        <div class="row2">
+          <label>Size (sq ft)<input id="sqft" type="number" min="0" step="100" value="4000"></label>
+          <label id="clsL">Building class<select id="cls"><option value="all">All classes</option><option value="a">Class A</option></select></label>
+        </div>
+        <div class="row2">
+          <label>Building<select id="build"><option value="rehab">Existing building, fit-out</option><option value="new">New construction</option></select></label>
+          <label>Tenure<select id="own"><option value="lease">Lease</option><option value="own">Buy / own</option></select></label>
+        </div>
+        <label>Extra occupancy costs ($/sq ft/yr, e.g. taxes, CAM, utilities)<input id="opex" type="number" min="0" step="0.5" value="0"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Team in New Jersey</legend>
+        <label>Wage area (BLS, May 2025)<select id="wage"><option value="ny">New York–Newark–Jersey City (most of North &amp; Central NJ)</option><option value="tp">Trenton–Princeton (Mercer County)</option><option value="ph">Philadelphia–Camden–Wilmington (South NJ)</option></select></label>
+        <div class="rhead"><span>Role type</span><span>Hires</span><span>Salary ($)</span><span></span></div>
+        <div class="roles" id="roles"></div>
+        <button type="button" class="btn" id="addRole">Add a role</button>
+        <label>Full-time founders or C-level based in NJ<input id="founders" type="number" min="0" step="1" value="2"></label>
+        <p class="small">Salary fills with the area's mean wage for the role type; type over it to use the company's own figure.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Capital</legend>
+        <label class="chk"><input type="checkbox" id="raise" checked>Raising capital in the next 12 months</label>
+        <div class="dep row2" id="raiseBox">
+          <label>Round size ($)<input id="raiseAmt" type="number" min="0" step="50000" value="3000000"></label>
+          <label>Instrument<select id="instr"><option value="priced">Priced equity (preferred)</option><option value="safe">SAFE or convertible note</option><option value="debt">Debt</option></select></label>
+          <label>Lead investor<select id="lead"><option value="vc">Venture fund</option><option value="angel">Angels</option><option value="corp">Corporate / strategic</option></select></label>
+          <label class="chk"><input type="checkbox" id="closed">Round already closed</label>
+        </div>
+        <label class="chk"><input type="checkbox" id="capex" checked>Investing CAPEX in NJ</label>
+        <div class="dep row2" id="capexBox">
+          <label>CAPEX in NJ ($)<input id="capexAmt" type="number" min="0" step="50000" value="1500000"></label>
+          <label>Mostly<select id="capexMix"><option value="fit">Building and fit-out</option><option value="eq">Equipment</option><option value="both">Both</option></select></label>
+          <label class="chk"><input type="checkbox" id="green">Includes energy-efficiency or renewable upgrades</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Visiting New Jersey</legend>
+        <label class="chk"><input type="checkbox" id="visit" checked>Planning a visit in the next 12 months</label>
+        <label class="dep" id="visitBox">Month of visit<select id="month"></select></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Assumptions</legend>
+        <div class="row2">
+          <label>Benefits &amp; employer taxes (% of salary)<input id="uplift" type="number" min="0" step="0.5" value="46.5"></label>
+          <label>Office sq ft per person<input id="sfpp" type="number" min="50" step="10" value="150"></label>
+        </div>
+        <p class="small">46.5% is benefits ÷ wages for private employers in the Middle Atlantic, BLS ECEC, March 2026. Sq ft per person is a planning assumption, used only by the size button.</p>
+        <button type="button" class="btn" id="sizeBtn">Size office from headcount</button>
+        <button type="reset" class="btn" id="resetBtn">Reset to sample</button>
+      </fieldset>
+    </form>
+
+    <section class="result" aria-live="polite">
+      <div class="big">
+        <div class="cost"><b id="yr1" class="num">–</b><span>Estimated year-one running cost (salaries, employer costs, space)</span></div>
+        <div class="gain"><b id="incv" class="num">–</b><span id="incl">NJEDA programmes that are likely fits</span></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:8px">Where year one goes</h3>
+        <div class="stackbar" id="bar"></div>
+        <div class="legend" id="legend" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:8px">Programmes to look at first</h3>
+        <ul class="inc" id="incBars" style="margin:0;padding-left:18px"></ul>
+        <p class="small" style="margin:8px 0 0">Full rules for each programme are listed below. Award amounts depend on NJEDA's own assessment.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<style>
+.progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:14px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start}
+.card h3 a{color:inherit;text-decoration:none}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
+.f-yes{color:var(--teal)}.f-maybe{color:var(--amber)}.f-no{color:var(--mute)}.f-closed{color:var(--claret)}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.card .val{font-weight:800;font-size:18px}
+.why{font-size:14px;color:var(--mute)}
+.src{font-size:13px;color:var(--mute)}
+.notes-only{display:none}
+body.notes .notes-only{display:block}
+</style>
+<section class="band" style="border-top:1px solid var(--rule)">
+  <div class="wrap">
+    <h2 id="progHead">Programmes matched to this plan</h2>
+    <p class="small" style="margin:6px 0 0">Rules checked against NJEDA pages and the programme files on 5 December 2026. NJEDA decides eligibility; treat this as a shortlist to discuss with the CNJ team in New Jersey.</p>
+    <div class="progs" id="progs"></div>
+  </div>
+</section>
+
+<style>
+.events{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.tabs span{border:1px solid var(--teal);color:var(--teal);border-radius:99px;padding:4px 12px;font-weight:600;font-size:14px}
+@media(max-width:700px){.events{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--panel);border-top:1px solid var(--rule)">
+  <div class="wrap events">
+    <div>
+      <h2>Events for the visit</h2>
+      <p id="evText">–</p>
+      <div class="tabs" id="evTabs"></div>
+      <a class="btn fill" style="display:inline-flex;align-items:center;text-decoration:none" href="https://jersey-event-scout.lovable.app/" target="_blank" rel="noopener">Open NJ Business Events Directory</a>
+    </div>
+    <div>
+      <h3>How to use the directory</h3>
+      <ul id="evTips" style="padding-left:18px;margin:8px 0 0"></ul>
+      <p class="small">The directory lists about 120 upcoming NJ business events from chambers, SBDCs, accelerators, Eventbrite, Meetup and Luma, refreshed daily; it was last refreshed on 5 December 2026. Confirm times and prices with organisers.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.notes-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:24px}
+.notes-wrap ul{padding-left:18px;margin:8px 0 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+td.r,th.r{text-align:right}
+</style>
+<section class="band notes-only" id="notes" style="border-top:3px solid var(--claret)">
+  <div class="wrap">
+    <h2>CNJ notes: hand-off checks and sources</h2>
+    <div class="notes-wrap" style="margin-top:16px">
+      <div>
+        <h3>Ask before hand-off</h3>
+        <ul id="handoff"></ul>
+        <h3 style="margin-top:20px">Flags</h3>
+        <ul>
+          <li>NOL lifetime cap: the NOL FAQ (as of 3 Aug 2026) says $25,000,000; the 2025 application walkthrough says $20 million. The FAQ is more recent. [Doc: NOL-FAQ-2026-1 1.pdf; Doc: Binder1-NOL-2025-Steps-.pdf]</li>
+          <li>Emerge needs the credit to be a "material factor" against an out-of-state alternative. Don't let the client commit to a NJ site before speaking to NJEDA. [Web: njeda.gov/emerge, as of 5 Dec 2026]</li>
+          <li>Wages are metro-wide means. NY–Newark–Jersey City includes New York City, so it runs high for suburban NJ. Override with the client's offers where known.</li>
+          <li>C&amp;W office rents: the report doesn't say whether they're gross or net. Industrial rents are weighted net asking, so taxes and CAM come on top. [Web: C&amp;W NJ Office and Industrial MarketBeat Q3 2026]</li>
+          <li>Executive Order 28 (10 Nov 2026) asks for incentives to be evaluated within 120 days. Expect programme changes in early 2027. [Web: nj.gov/meansbusiness; re-nj.com]</li>
+          <li>Next NJ AI is fully allocated after P.L. 2026, c. 77 cut it to $250 million (signed 27 Aug 2026). [Web: njeda.gov/nextnjai]</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Emerge base credit by location (per new job, per year)</h3>
+        <div class="scroll"><table>
+          <thead><tr><th>Location</th><th class="r">Base range</th></tr></thead>
+          <tbody>
+            <tr><td>Government-Restricted Municipality or Mega Project</td><td class="r num">$4,000–$8,000</td></tr>
+            <tr><td>Enhanced Area</td><td class="r num">$3,500–$6,000</td></tr>
+            <tr><td>Distressed Municipality</td><td class="r num">$3,000–$5,000</td></tr>
+            <tr><td>Opportunity Zone or Investment Corridor</td><td class="r num">$2,500–$4,000</td></tr>
+            <tr><td>Other eligible projects</td><td class="r num">$500–$3,000</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">Bonuses can lift the total to a maximum of $8,000 per job; labour harmony agreement jobs get $1,000 above the cap. Fees for 1–99 jobs: application $5,000, approval $10,000, certificate issuance $10,000, annual servicing $5,000. [Web: njeda.gov/emerge, as of 5 Dec 2026]</p>
+        <h3 style="margin-top:16px">Sources</h3>
+        <ul class="small" id="srcList"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band small" style="border-top:1px solid var(--rule)">
+  <div class="wrap"><strong>This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.</strong> Cost figures are estimates. Programme rules change, and NJEDA decides eligibility and award amounts, so confirm with the NJEDA programme contact before relying on anything here. Rents: Cushman &amp; Wakefield MarketBeat, Q3 2026. Wages: BLS OEWS, May 2025. Employer costs: BLS ECEC, March 2026.</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DISC='This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.';
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const short=n=>n>=1e9?'$'+(n/1e9).toFixed(1)+'bn':n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:1)+'m':n>=1e3?'$'+Math.round(n/1e3)+'k':'$'+Math.round(n);
+
+/* Sectors: t = NJEDA targeted industry; tech = Angel Investor Tax Credit eligible technology; techNOL = NOL tech/life sciences */
+const SECTORS=[
+ ['ls','Life sciences: pharma, biotech, medical devices',1,1],
+ ['it','Information technology, software, AI, cybersecurity',1,1],
+ ['ht','High tech hardware, electronics, semiconductors',1,1],
+ ['ce','Clean energy and clean tech',1,1],
+ ['am','Advanced manufacturing',1,.5],
+ ['fi','Finance and insurance, fintech',1,.5],
+ ['ps','Professional services (HQ, regional HQ or service hub)',1,0],
+ ['tl','Advanced transportation and logistics',1,.5],
+ ['av','Aviation and aerospace',1,.5],
+ ['fm','Film and digital media',1,0],
+ ['fb','Non-retail food and beverage',1,0],
+ ['cm','Conventional manufacturing',0,0],
+ ['wd','Conventional warehousing and distribution',0,0],
+ ['ot','Other',0,0]];
+$('sector').innerHTML=SECTORS.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+
+/* C&W Q3 2026. Office: [overall, classA]. Industrial: [MF, HT/flex, W/D] weighted net asking $/sf/yr. null = not reported */
+const OFF={'Region: Northern NJ':[34.38,37.52],'Region: Central NJ':[28.55,32.32],'Region: Southern NJ':[21.09,24.89],
+'Bergen Rt 17 No/GSP No Corridor':[26.84,28.58],'GW Bridge Market':[27.02,27.46],'Central Bergen':[29.92,32.84],'The Meadowlands':[30.35,31.79],'Clifton & Passaic Market':[24.66,35.00],'Suburban Passaic/Fairfield':[23.94,27.50],'Hudson Waterfront Region':[45.34,45.43],'Newark Market':[35.08,37.58],'Essex Rt 23 So/GSP So Corridor':[28.39,28.25],'Essex Route 280 Corridor':[30.57,31.96],'Parsippany Market':[28.06,31.00],'Morristown Market':[31.19,31.44],'Morris Route 10/24 Market':[29.00,33.28],'Morris Route 23 Corridor':[26.75,null],'Morris Route 206 Corridor':[23.43,27.25],'Western Morris Region':[28.55,29.13],'Union Route 24 Corridor':[36.99,70.00],'Clark & Cranford':[23.65,31.50],'Woodbridge/Edison Market':[36.84,41.46],'Upper 287 Corridor':[21.02,20.38],'I-78 Corridor':[27.52,28.25],'Monmouth County':[25.97,31.21],'I-78 West':[27.54,28.61],'Greater Princeton':[28.75,32.88],'The Brunswicks':[27.70,30.25],'Elizabeth Market':[26.75,null],
+'Burlington County (South)':[20.59,25.92],'Camden County (South)':[21.62,23.65]};
+const IND={'Region: Northern NJ':[14.47,17.36,17.43],'Region: Central NJ':[11.32,14.65,15.73],'Region: Southern NJ':[12.50,11.00,12.37],
+'Northern Bergen':[15.55,15.97,15.91],'GW Bridge Market':[null,21.70,17.63],'Central Bergen':[11.30,17.53,17.57],'Meadowlands':[18.55,19.35,17.91],'Port Region':[14.38,32.59,17.92],'Suburban Essex':[15.50,17.10,16.31],'Greater I-80 Corridor':[13.73,17.99,15.96],'Route 23 North':[11.00,10.00,13.00],'Morristown Market':[15.00,14.04,17.00],'Route 23 Corridor':[null,null,18.56],'Port South':[14.67,16.50,18.02],'Central Union':[12.11,18.57,15.08],'Route 24 Corridor':[24.00,17.28,13.37],'Somerset/I-78 Corridor':[13.98,16.11,16.13],'I-287/Exit 10':[10.04,15.94,16.25],'Exit 9':[12.00,18.21,16.04],'Exit 8A':[12.00,15.16,15.30],'Greater Princeton':[10.17,10.74,11.98],'Exit 7A/8':[8.25,15.79,13.59],'Monmouth County':[11.87,14.67,13.75],
+'Burlington County (South)':[12.50,11.00,14.51],'Camden County (South)':[null,null,12.26],'Gloucester County (South)':[null,null,11.99],'Salem County (South)':[null,null,11.66]};
+const NJTOT={off:[31.96,35.89],ind:[12.91,15.99,16.43]};
+
+/* BLS OEWS May 2025 mean hourly wages by major group */
+const ROLES=[['Management',94.64,87.60,72.94],['Business and finance',57.35,48.40,47.00],['Software, IT and data',67.04,56.25,55.73],['Engineering',54.27,49.77,51.77],['Scientists',49.81,48.76,49.60],['Legal',87.83,65.90,67.05],['Sales',36.03,29.97,26.41],['Admin and office support',28.72,27.75,25.59],['Healthcare practitioners',62.24,53.20,51.86],['Design and media',52.51,41.56,36.12],['Maintenance and repair',34.50,32.89,31.67],['Production',26.02,24.29,25.93],['Warehouse and transport',27.92,22.77,23.43]];
+const WI={ny:1,tp:2,ph:3};
+const SAMPLE_ROLES=[[0,3],[1,3],[2,4],[3,5],[4,4],[6,4],[7,2]];
+
+let ftype='office';
+function wageFor(i){return Math.round(ROLES[i][WI[$('wage').value]]*2080/100)*100}
+function roleRow(ri,n,sal){
+  const d=document.createElement('div');d.className='role';
+  d.innerHTML=`<select aria-label="Role type">${ROLES.map((r,i)=>`<option value="${i}"${i==ri?' selected':''}>${r[0]}</option>`).join('')}</select><input type="number" min="0" step="1" aria-label="Hires" value="${n}"><input type="number" min="0" step="1000" aria-label="Salary" value="${sal??wageFor(ri)}" data-auto="${sal==null?1:0}"><button type="button" aria-label="Remove role">×</button>`;
+  const [s,,w,b]=d.children;
+  s.onchange=()=>{w.value=wageFor(+s.value);w.dataset.auto=1;calc()};
+  w.oninput=()=>{w.dataset.auto=0};
+  b.onclick=()=>{d.remove();calc()};
+  $('roles').append(d);
+}
+function fillLoc(){
+  const keep=$('loc').value, src=ftype=='office'?OFF:IND, keys=Object.keys(src);
+  const grp=(t,ks)=>`<optgroup label="${t}">${ks.map(k=>`<option>${esc(k)}</option>`).join('')}</optgroup>`;
+  $('loc').innerHTML=grp('Region averages',keys.filter(k=>k.startsWith('Region')))+grp('Northern & Central NJ submarkets',keys.filter(k=>!k.startsWith('Region')&&!k.includes('(South)')))+grp('Southern NJ (C&W Philadelphia reports)',keys.filter(k=>k.includes('(South)')));
+  $('loc').value=keys.includes(keep)?keep:(ftype=='office'?'Woodbridge/Edison Market':'Region: Central NJ');
+  $('clsL').hidden=ftype!='office';
+}
+function rent(){
+  const k=$('loc').value;let r,fb=false;
+  if(ftype=='office'){const v=OFF[k]||NJTOT.off;r=$('cls').value=='a'?v[1]:v[0];if(r==null){r=v[0];fb=true}}
+  else{const i={mf:0,ht:1,wd:2}[ftype],v=IND[k]||NJTOT.ind;r=v[i];
+    if(r==null){fb=true;const reg=k.includes('(South)')?'Region: Southern NJ':'Region: Central NJ';r=IND[reg][i]??NJTOT.ind[i]}}
+  return {r,fb};
+}
+function months(){
+  const now=new Date(),o=[];for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);o.push(`<option value="${i}">${d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</option>`)}
+  $('month').innerHTML=o.join('');$('month').value='4';
+}
+
+function read(){
+  const roles=[...$('roles').children].map(d=>({i:+d.children[0].value,n:+d.children[1].value||0,s:+d.children[2].value||0}));
+  const jobs=roles.reduce((a,r)=>a+r.n,0);
+  const sec=SECTORS.find(s=>s[0]==$('sector').value);
+  return {co:$('co').value.trim()||'The company',hq:$('hq').value,sec,targ:!!sec[2],tech:sec[3],age:+$('age').value||0,outside:+$('outside').value||0,rev:+$('rev').value||0,
+    loss:$('loss').checked,ip:$('ip').checked,mwbe:$('mwbe').checked,compete:$('compete').checked,ftype,loc:$('loc').value,sqft:+$('sqft').value||0,
+    build:$('build').value,own:$('own').value,opex:+$('opex').value||0,roles,jobs,founders:+$('founders').value||0,
+    raise:$('raise').checked,amt:$('raise').checked?(+$('raiseAmt').value||0):0,instr:$('instr').value,lead:$('lead').value,closed:$('closed').checked,
+    capex:$('capex').checked?(+$('capexAmt').value||0):0,mix:$('capexMix').value,green:$('green').checked,visit:$('visit').checked,month:+$('month').value,uplift:(+$('uplift').value||0)/100};
+}
+
+const T=(fit,why,val,extra)=>({fit,why,val,...extra});
+const PROGS=[
+ {id:'emerge',name:'Emerge',kind:'Tax credit',url:'https://www.njeda.gov/emerge',src:'[Web: njeda.gov/emerge, as of 5 Dec 2026]',
+  what:'Per-job corporate tax credits, paid yearly for up to 7 years, for projects that create jobs in NJ when competing with another state.',
+  rules:['New full-time jobs: 25 in a targeted industry, 35 in any other business','Minimum capital investment per sq ft: office $120 new build or $40 rehab; industrial, warehouse, logistics or R&D $60 new or $20 rehab','Credit must be a "material factor" against an out-of-state alternative','Must stay at the facility for 1.5× the eligibility period; 80% of incented work time in NJ; health cover offered','Open until 1 March 2029 under the extended statute'],
+  test(p){const min=p.targ?25:35;const rate={office:{new:120,rehab:40}}[p.ftype]?.[p.build]??{new:60,rehab:20}[p.build];const need=rate*p.sqft;const w=[];let fit='yes';
+    if(p.jobs<min){fit='no';w.push(`${p.jobs} new jobs against a minimum of ${min}`)}else w.push(`${p.jobs} new jobs meets the ${min} minimum`);
+    if(p.capex<need){if(fit=='yes')fit='maybe';w.push(`CAPEX ${short(p.capex)} is under the ${short(need)} minimum for ${p.sqft.toLocaleString()} sq ft`)}else w.push(`CAPEX clears the ${short(need)} minimum`);
+    if(!p.compete){fit='no';w.push('No competing out-of-state location')}
+    return T(fit,w,{lo:p.jobs*500*7,hi:p.jobs*8000*7,note:'$500–$8,000 per job per year over up to 7 years, by location and bonuses'})}},
+ {id:'nextmfg',name:'Next NJ Manufacturing',kind:'Tax credit',url:'https://www.njeda.gov/nextnjmfg/',src:'[Doc: Next-New-Jersey-Program-Manufacturing-Quick-Overview-Final-2.pdf; Web: njeda.gov/nextnjmfg, as of 5 Dec 2026]',
+  what:'Transferable tax credits for manufacturing facilities, disbursed over 5 years. $500 million total allocation.',
+  rules:['At least 20 new full-time jobs and $10 million capital investment','Facility more than 50% manufacturing (not repair, packaging, wholesale or software)','Award: lesser of 0.1% × new jobs × capital investment, 25% of investment, or $150 million; 1% bonuses up to 5%','Median salary at least 120% of the county manufacturing median','Keep jobs and facility in NJ for 10 years; partnership with an NJ college, school or workforce body required','Open until funds are committed or 1 March 2029'],
+  test(p){const w=[];let fit='yes';if(p.ftype!='mf'){fit='no';w.push('Facility is not primarily manufacturing')}
+    if(p.jobs<20){fit='no';w.push(`${p.jobs} new jobs, minimum 20`)}if(p.capex<1e7){fit='no';w.push(`CAPEX ${short(p.capex)}, minimum $10m`)}
+    if(fit=='yes')w.push('Meets the job, investment and facility minimums');
+    const v=Math.min(0.001*p.jobs*p.capex,0.25*p.capex,1.5e8);return T(fit,w,fit=='no'?null:{lo:v,hi:Math.min(v*1.05,1.5e8),note:'Formula award, before and after up to 5% bonuses'})}},
+ {id:'nol',name:'NOL Program (Technology Business Tax Certificate Transfer)',kind:'Cash from tax losses',url:'https://www.njeda.gov/nol',src:'[Doc: NOL_AtAGlance_6-29-2026.pdf; Doc: NOL-FAQ-2026-1 1.pdf]',
+  what:'Tech and life sciences companies sell NJ net operating losses and R&D credits for cash, generally 88–94 cents on the dollar (minimum 80 cents).',
+  rules:['HQ or base of operations in NJ with employees','No positive operating income for the last 2 years, in CPA-prepared US GAAP statements','Up to 224 full-time W-2 staff in the US; NJ minimum 1, 5 or 10 by company age; healthcare offered','Protected IP: patents, copyrights or exclusive licences','Must file NJ Corporate Business Tax returns. Applications open in May and close on 30 June','Recapture if the business leaves NJ within 5 years'],
+  test(p){const w=[];let fit='yes';const need=p.age<3?1:p.age<5?5:10;
+    if(p.tech<1){fit=p.tech>0?'maybe':'no';w.push(p.tech>0?'Sector may count as technology; check with NJEDA':'Sector is outside technology and life sciences')}
+    if(!p.loss){fit='no';w.push('Needs 2 years without positive operating income')}
+    if(!p.ip){fit='no';w.push('Needs protected IP')}
+    if(p.jobs<need){fit='no';w.push(`${p.jobs} NJ staff; minimum ${need} at this company age`)}
+    if(p.jobs+p.outside>224){if(fit=='yes')fit='maybe';w.push('Over 224 staff in total; the cap counts US staff only, so check the US headcount')}
+    if(fit!='no')w.push('A first sale needs a filed NJ return showing NJ losses, so year one in NJ is usually too early');
+    return T(fit,w,null,{valNote:'Value depends on NJ tax losses built up after landing'})}},
+ {id:'angelcredit',name:'Angel Investor Tax Credit',kind:'Tax credit (to investors)',url:'https://www.njeda.gov/angeltaxcredit',src:'[Doc: AngelInvestorTaxCredit_Brochure.pdf; Doc: Angel-Investor-Tax-Credit-FAQ-FINAL-updated-Dec262025-1.pdf]',
+  what:'Investors in NJ emerging technology businesses get a credit of 35% of the investment (40% for M/WBE, Opportunity Zone or NMTC tract), up to $500,000 per investment.',
+  rules:['Company has 1–149 employees, at least 75% filling a position in NJ','Primary business is an eligible technology (life sciences, IT, biotech, medical devices, advanced computing, advanced materials, electronic devices, mobile communications, renewable energy, carbon footprint reduction)','Qualified research, pilot-scale manufacturing or commercialisation in NJ','Investment held at least 2 years; apply within 6 months of investing','Credit offsets NJ tax, so it helps investors who pay NJ tax'],
+  test(p){const w=[];let fit='yes';const tot=p.jobs+p.outside,share=tot?p.jobs/tot:0;
+    if(!p.raise||p.instr=='debt'){fit='no';w.push('No equity raise planned')}
+    if(p.tech<1){fit=p.tech>0&&fit!='no'?'maybe':'no';w.push(p.tech>0?'Eligible technology needs checking':'Sector is not an eligible technology')}
+    if(tot>=150){fit='no';w.push(`${tot} employees in total; must be under 150`)}
+    if(share<.75){fit='no';w.push(`${Math.round(share*100)}% of staff in NJ; 75% needed`)}else w.push(`${Math.round(share*100)}% of staff in NJ`);
+    const pct=p.mwbe?.40:.35;return T(fit,w,fit=='no'?null:{lo:0,hi:p.amt*pct,note:`Up to ${pct*100}% of each NJ-taxpaying investor's cheque, max $500,000 each`})}},
+ {id:'angelmatch',name:'Angel Match',kind:'Matching capital (convertible note)',url:'https://www.njeda.gov/angelmatch',src:'[Doc: AngelMatch_Checklist_June2026.pdf; Doc: Angel-Match-Program_FAQ.V6.06.23.2026-2.pdf]',
+  what:'NJEDA matches a priced equity round 1:1 from $100,000 up to $1 million, as a 10-year convertible note with warrants.',
+  rules:['Product-based technology or life sciences company in a targeted industry','At least $100,000 trailing 12-month revenue','No more than 100 employees in NJ, at least 50% of full-time staff in NJ, 2 full-time founders or C-level in NJ','Physical office (not a home or virtual office) in NJ before closing','Priced preferred round of at least $100,000 from an independent investor, not closed before approval; close within 60 days of the commitment letter','Warrant coverage of 50% of note principal; $1,000 application fee'],
+  test(p){const w=[];let fit='yes';const tot=p.jobs+p.outside,share=tot?p.jobs/tot:0;
+    if(!p.raise||p.instr!='priced'){fit='no';w.push('Needs a priced preferred equity round')}
+    if(p.closed){fit='no';w.push('Round has closed; only rounds closing after approval qualify')}
+    if(p.tech<1){if(fit=='yes')fit='maybe';w.push('Check product-based and targeted industry fit')}
+    if(p.rev<1e5){fit='no';w.push('Trailing revenue under $100,000')}
+    if(share<.5){fit='no';w.push(`${Math.round(share*100)}% of staff in NJ; 50% needed`)}
+    if(p.founders<2){fit='no';w.push('Needs 2 full-time founders or C-level in NJ')}
+    if(p.jobs>100){fit='no';w.push('Over 100 NJ employees')}
+    if(fit=='yes')w.push('Meets the checklist on the figures given');
+    const v=Math.min(Math.max(p.amt,0),1e6);return T(fit,w,fit=='no'||v<1e5?null:{lo:v,hi:v,note:'1:1 match, $100,000 to $1 million'},{capital:true})}},
+ {id:'evergreen',name:'NJ Innovation Evergreen Fund',kind:'Co-investment (equity)',url:'https://www.njeda.gov/evergreen',src:'[Doc: NJ-Innovation-Evergreen-Fund-Investment-FAQ-7.6.2026-1-1.pdf]',
+  what:'NJEDA co-invests alongside a certified Qualified Venture Firm, from $100,000 up to $10 million ($12.5 million for NJ university IP, spin-outs or M/WBE).',
+  rules:['The venture firm applies; the company cannot apply alone','Principal operations in NJ: 50% of staff or payroll in NJ, or NJ HQ with the largest share of US staff','Targeted industry and a high-growth test (25% annual growth in revenue, customers or valuation)','The venture firm must at least match the NJEDA amount','Must keep principal operations in NJ through the compliance period, at least 5 years'],
+  test(p){const w=[];let fit='yes';const tot=p.jobs+p.outside,share=tot?p.jobs/tot:0;
+    if(!p.raise||p.instr=='debt'){fit='no';w.push('No equity round planned')}
+    if(p.lead!='vc'){if(fit=='yes')fit='maybe';w.push('Needs a lead that is, or becomes, a Qualified Venture Firm')}
+    if(!p.targ){fit='no';w.push('Not a targeted industry')}
+    if(share<.5){if(fit=='yes')fit='maybe';w.push(`${Math.round(share*100)}% of staff in NJ; needs 50%, or an NJ HQ with the largest share of US staff`)}
+    if(fit=='yes')w.push('Fits if the lead VC is or becomes a Qualified Venture Firm');
+    const v=Math.min(p.amt/2,p.mwbe?1.25e7:1e7);return T(fit,w,fit=='no'||v<1e5?null:{lo:1e5,hi:v,note:'Up to half the round, as the VC must at least match'},{capital:true})}},
+ {id:'base',name:'NJ BASE soft-landing programme',kind:'Free workspace and support',url:'https://www.njeda.gov/nj-base/',src:'[Web: njeda.gov/nj-base, as of 5 Dec 2026]',
+  what:'Free co-working in Jersey City and a 6-month business immersion programme for established international companies, run by SOSA for NJEDA.',
+  rules:['For international companies scaling in the US','First cohort applications closed on 15 June 2026','Watch for the next cohort'],
+  test(p){if(p.hq=='us')return T('no',['For companies from outside the US'],null);return T('closed',['International company: a strong fit for the next cohort','Applications for the current cohort are closed'],null)}},
+ {id:'accel',name:'NJ Accelerate',kind:'Rent grant and loans',url:'https://www.njeda.gov/njaccelerate/',src:'[Web: njeda.gov/njaccelerate, as of 5 Dec 2026]',
+  what:'For graduates of NJEDA-approved accelerators: 1:1 rent match for up to 6 months, capped at $25,000, plus up to $250,000 in convertible notes with warrants.',
+  rules:['Must graduate from an approved accelerator','Rent at an NJ Accelerate approved workspace','Latest window closed on 19 September 2026'],
+  test(p){return T(p.tech>0||p.targ?'closed':'no',['Window closed on 19 September 2026','Only for graduates of approved accelerators'],null)}},
+ {id:'ignite',name:'NJ Ignite',kind:'Rent grant',url:'https://njeda.gov/njignite',src:'[Web: njeda.gov/njignite, as of 5 Dec 2026]',
+  what:'Grants covering 2, 4 or 6 months of rent for early-stage technology and life sciences companies in approved collaborative workspaces.',
+  rules:['Early-stage tech or life sciences company','Space at an approved collaborative workspace; the workspace and company apply together','Must stay at least as many months as the months supported'],
+  test(p){const w=[];let fit='maybe';if(p.tech<1&&p.sec[0]!='ce'){fit='no';w.push('Tech and life sciences only')}
+    if(p.ftype!='office'){fit='no';w.push('Co-working office space only')}
+    if(fit=='maybe')w.push('Fits a first desk in co-working before a full lease; check funding is still available');
+    return T(fit,w,null)}},
+ {id:'sblg',name:'Small Business Lease Grant',kind:'Grant',url:'https://www.njeda.gov/small-business-lease-grant-program/',src:'[Web: njeda.gov/small-business-lease-grant-program; Small Business Lease Grant NOFA, Apr 2026]',
+  what:'Two grants, each 20% of the annual lease payment, for small businesses leasing new or additional space.',
+  rules:['Meets the SBA small business definition for its NAICS code','New lease or expansion of more than 250 sq ft, at least partly at street level (first floor)','Commit to the space for at least 5 years'],
+  test(p){const w=[];let fit='maybe';if(p.own=='own'){fit='no';w.push('Leases only')}w.push('Needs street-level space and SBA small business status');
+    const v=fit=='no'?null:{lo:0,hi:2*0.2*rent().r*p.sqft,note:'Two payments of 20% of annual rent, if eligible'};return T(fit,w,v)}},
+ {id:'sbig',name:'Small Business Improvement Grant',kind:'Grant',url:'https://www.njeda.gov/small-business-improvement-grant/',src:'[Web: SBIG NOFA amended 10 Apr 2026]',
+  what:'Reimburses 50% of building improvements, furniture, fixtures and equipment, up to $50,000. First come, first served.',
+  rules:['SBA small business; rents or owns and operates from the facility','Minimum project cost $5,000; reimbursed after the work is complete','Pay staff at least $15.92/hr or 120% of minimum wage, and stay 2 years (grants up to $25,000) or 4 years (over $25,000)'],
+  test(p){if(!p.capex)return T('no',['No CAPEX planned'],null);return T('maybe',['Fit-out or equipment spend qualifies if SBA small'],{lo:0,hi:Math.min(p.capex*.5,5e4),note:'50% of costs, max $50,000'})}},
+ {id:'lend',name:'Premier Lender and NJ LEND',kind:'Loans and guarantees',url:'https://www.njeda.gov/njlend/',src:'[Web: njeda.gov Premier Lender and NJ LEND pages, as of 5 Dec 2026]',
+  what:'NJEDA participates in bank loans: Premier Lender up to $2 million (fixed assets) or $750,000 (working capital); NJ LEND up to $5 million for businesses with up to 750 employees.',
+  rules:['Through an NJEDA Premier Lender bank','NJEDA takes up to 50% of the bank loan','Premier Lender borrowers need 2 full years of operation (per brochure)'],
+  test(p){if(!p.capex)return T('no',['No fixed-asset spend planned'],null);return T('maybe',['Useful for fit-out, equipment or property finance','Bank underwriting applies; a new NJ subsidiary may need parent support'],null,{capital:true})}},
+ {id:'bond',name:'Tax-exempt bond financing',kind:'Low-cost debt',url:'https://www.njeda.gov/bondfinancing/',src:'[Web: njeda.gov/bondfinancing, as of 5 Dec 2026]',
+  what:'$500,000 to $10 million in tax-exempt bonds for manufacturers, up to 20 years for real estate and 10 years for equipment.',
+  rules:['Manufacturing or processing facility meeting Internal Revenue Code tests','NJEDA-approved bond counsel; closing fee of 0.5% on the first tranche'],
+  test(p){if(p.ftype!='mf')return T('no',['Manufacturing facilities only (for-profit)'],null);if(p.capex<5e5)return T('no',['CAPEX under $500,000'],null);return T('yes',['Manufacturing CAPEX in range'],null,{capital:true})}},
+ {id:'cpace',name:'Garden State C-PACE',kind:'Property-secured finance',url:'https://www.njeda.gov/C-PACE/',src:'[Web: njeda.gov/C-PACE; cpacenj.gov, as of 5 Dec 2026]',
+  what:'Up to 100% financing for energy efficiency, renewables, water and resilience upgrades, repaid through a property assessment over up to 30 years.',
+  rules:['Commercial property in a participating municipality','Property owner applies; tenants need the owner on board','No minimum or maximum amount'],
+  test(p){if(!p.green||!p.capex)return T('no',['No energy or resilience upgrades planned'],null);return T(p.own=='own'?'yes':'maybe',[p.own=='own'?'Owner-occupied upgrades qualify':'Leased: the landlord must use it'],null,{capital:true})}},
+ {id:'clean',name:'CSIT Clean Tech R&D grants',kind:'Grant',url:'https://www.njeda.gov/clean-tech-grant/',src:'[Web: njeda.gov CSIT pages and legal notices, as of 5 Dec 2026]',
+  what:'Seed grants of up to $75,000 for early-stage NJ-based clean tech R&D, plus R&D vouchers for lab and facility access.',
+  rules:['Early-stage, NJ-based clean tech company','Seed grant rounds open periodically; Round 4 has awarded','R&D Voucher Round 3 had $878,541 left on 20 Aug 2026'],
+  test(p){if(p.sec[0]!='ce')return T('no',['Clean tech only'],null);return T('maybe',['Check the next round; best after the NJ entity exists'],{lo:0,hi:75000,note:'Seed grant up to $75,000'})}},
+ {id:'ai',name:'Next NJ AI',kind:'Tax credit',url:'https://www.njeda.gov/nextnjai/',src:'[Web: njeda.gov/nextnjai, as of 5 Dec 2026]',
+  what:'AI tax credit programme. Fully allocated after its total was cut to $250 million in August 2026; no new applications.',rules:[],
+  test(p){return p.sec[0]=='it'?T('closed',['Fully allocated; no new applications'],null):T('no',[],null)}},
+ {id:'mvp',name:'Manufacturing Voucher Program',kind:'Grant',url:'https://www.njeda.gov/mvp3/',src:'[Web: njeda.gov/mvp3, as of 5 Dec 2026]',
+  what:'Equipment grants of 30–50% up to $250,000. Phase 3 is fully subscribed.',rules:[],
+  test(p){return p.ftype=='mf'?T('closed',['Phase 3 fully subscribed; watch for a new phase'],null):T('no',[],null)}}
+];
+const ORDER={yes:0,maybe:1,closed:2,no:3},LABEL={yes:'Likely fit',maybe:'Possible: check',closed:'Closed or between rounds',no:'Not a fit now'};
+
+let last={};
+function calc(){
+  const p=read();
+  [...$('roles').children].forEach(d=>{const w=d.children[2];if(w.dataset.auto=='1')w.value=wageFor(+d.children[0].value)});
+  const pr=read();
+  const sal=pr.roles.reduce((a,r)=>a+r.n*r.s,0),emp=sal*pr.uplift,{r,fb}=rent(),space=(r+pr.opex)*pr.sqft,run=sal+emp+space;
+  $('yr1').textContent=fmt(run);
+  const segs=[['Salaries',sal,'var(--claret)'],['Benefits & employer taxes',emp,'color-mix(in srgb,var(--claret) 55%,var(--bg))'],['Space',space,'color-mix(in srgb,var(--ink) 70%,var(--bg))']];
+  const capexSeg=pr.capex?[['CAPEX (one-off)',pr.capex,'color-mix(in srgb,var(--ink) 30%,var(--bg))']]:[];
+  const all=segs.concat(capexSeg),tot=all.reduce((a,s)=>a+s[1],0)||1;
+  $('bar').innerHTML=all.map(s=>`<div title="${s[0]}" style="flex-basis:${s[1]/tot*100}%;background:${s[2]}"></div>`).join('');
+  $('legend').innerHTML=all.map(s=>`<div><span><i class="sw" style="background:${s[2]}"></i>${s[0]}</span><b class="num">${fmt(s[1])}</b></div>`).join('')+
+    `<div><span>Rent used</span><b class="num">$${r.toFixed(2)}/sq ft${fb?' (region avg)':''}</b></div><div><span>Year one incl. CAPEX</span><b class="num">${fmt(run+pr.capex)}</b></div>`;
+  const res=PROGS.map(g=>({g,...g.test(pr)})).sort((a,b)=>ORDER[a.fit]-ORDER[b.fit]);
+  const shown=res.filter(x=>x.fit!='no'||['emerge','nextmfg','nol','angelmatch','angelcredit','evergreen'].includes(x.g.id));
+  const nYes=res.filter(x=>x.fit=='yes').length,nMay=res.filter(x=>x.fit=='maybe').length;
+  const top=res.filter(x=>x.fit=='yes'||x.fit=='maybe');
+  $('incv').textContent=`${nYes} likely, ${nMay} to check`;
+  $('incl').textContent='NJEDA programmes matched to this plan';
+  $('incBars').innerHTML=top.length?top.map(x=>`<li><b>${esc(x.g.name.split(' (')[0])}</b> <span class="small">${LABEL[x.fit]} · ${esc(x.g.kind)}</span></li>`).join(''):'<li class="small">No programme is a fit on these figures yet.</li>';
+  $('progHead').textContent=`${nYes} likely ${nYes==1?'fit':'fits'} and ${nMay} to check for ${pr.co}`;
+  $('headline').textContent=`${pr.co} in New Jersey: about ${short(run)} a year to run`;
+  $('progs').innerHTML=shown.map(x=>`<article class="card"><div><span class="chip f-${x.fit}">${LABEL[x.fit]}</span> <span class="small">${esc(x.g.kind)}</span></div>
+    <h3><a href="${x.g.url}" target="_blank" rel="noopener">${esc(x.g.name)}</a></h3><p style="margin:0;font-size:15px">${esc(x.g.what)}</p>
+    ${x.why.length?`<div class="why">${x.why.map(esc).join('. ')}.</div>`:''}
+    ${x.g.rules.length?`<details><summary>Rules that decide it</summary><ul>${x.g.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>`:''}
+    <div class="src notes-only">${esc(x.g.src)}</div></article>`).join('');
+  /* events */
+  const tabs=['Networking','Conferences'];if(pr.raise)tabs.push('Investor');if(pr.age<8||pr.raise)tabs.push('Startup');if(['mf','wd'].includes(pr.ftype)||['cm','wd','tl','am','fb'].includes(pr.sec[0]))tabs.push('Trade Fairs');tabs.push('Workshops');
+  const mName=$('month').selectedOptions[0]?.textContent||'';
+  $('evText').textContent=pr.visit?`For a visit in ${mName}, start with these tabs on the directory, then look for ${pr.sec[1].split(':')[0].split(',')[0].toLowerCase()} events in the listings:`:'No visit planned yet. These tabs suit this profile when a trip firms up:';
+  $('evTabs').innerHTML=tabs.map(t=>`<span>${t}</span>`).join('');
+  const far=pr.visit&&pr.month>2;
+  $('evTips').innerHTML=[far?`The directory mostly shows the coming weeks; check again about a month before ${mName}.`:'Events in the next few weeks are listed now.',
+    pr.raise?'Investor and Startup tabs carry pitch nights and founder–investor sessions.':'Networking and chamber events are the quickest way to meet local suppliers and peers.',
+    'Some listings are outside NJ (for example Washington, D.C. receptions); check the venue line.',
+    'Tell the CNJ team the dates so they can line up site visits and meetings around events.'].map(t=>`<li>${esc(t)}</li>`).join('');
+  /* notes */
+  $('handoff').innerHTML=[`Exact NJ municipality or shortlist, to check Emerge location tier and Opportunity Zone status`,`Competing states and decision date (Emerge material-factor test)`,`US headcount and NJ residency of hires (NOL, Angel tax credit and Angel Match tests use NJ shares)`,`Round timing, instrument and lead investor; whether the lead could become a Qualified Venture Firm`,`Planned median salary against the county median`,`Whether a US entity exists and is registered with NJ Treasury (tax clearance is needed for most programmes)`].map(t=>`<li>${esc(t)}</li>`).join('');
+  last={pr,run,sal,emp,space,r,res:shown,tabs,mName};
+}
+$('srcList').innerHTML=['NJEDA programme pages (njeda.gov), checked 5 Dec 2026','Project files: Next NJ Manufacturing overview, NOL At a Glance (29 Jun 2026) and FAQ (3 Aug 2026), Angel Investor Tax Credit brochure (Jun 2026) and FAQ, Angel Match checklist and FAQ (Jun 2026), Evergreen FAQ (6 Jul 2026)','Cushman & Wakefield New Jersey Office and Industrial MarketBeat, Q3 2026; Philadelphia Industrial and Suburban Office MarketBeat, Q3 2026 (Southern NJ)','BLS OEWS May 2025 metro releases: New York–Newark–Jersey City, Trenton–Princeton, Philadelphia–Camden–Wilmington','BLS Employer Costs for Employee Compensation, March 2026 (Middle Atlantic)','NJ Business Events Directory, jersey-event-scout.lovable.app'].map(t=>`<li>${esc(t)}</li>`).join('');
+
+function summary(){
+  const L=last,p=L.pr;const o=[`${p.co}: New Jersey setup summary (estimates)`,``,`Plan: ${p.jobs} NJ hires, ${p.sqft.toLocaleString()} sq ft ${({office:'office',wd:'warehouse',mf:'manufacturing',ht:'R&D/flex'})[p.ftype]} at ${p.loc}, sector: ${p.sec[1]}`,
+  `Year-one running cost: ${fmt(L.run)} (salaries ${fmt(L.sal)}, employer costs ${fmt(L.emp)}, space ${fmt(L.space)} at $${L.r.toFixed(2)}/sq ft)`,p.capex?`CAPEX: ${fmt(p.capex)}`:'',``,`Programmes:`];
+  L.res.forEach(x=>o.push(`- ${x.g.name}: ${LABEL[x.fit]}${x.why.length?'. '+x.why.join('; '):''}`));
+  o.push('',`Events: ${p.visit?'visit '+L.mName+'; ':''}directory tabs ${L.tabs.join(', ')}: https://jersey-event-scout.lovable.app/`,'','Sources: NJEDA (checked 5 Dec 2026); C&W MarketBeat Q3 2026; BLS OEWS May 2025; BLS ECEC Mar 2026.','',DISC);
+  return o.filter((l,i)=>l!==''||o[i-1]!=='').join('\n');
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy summary',1800)};
+
+function setView(){const n=location.hash=='#cnj-notes';document.body.classList.toggle('notes',n);$('vNotes').setAttribute('aria-pressed',n);$('vClient').setAttribute('aria-pressed',!n)}
+$('vNotes').onclick=()=>{location.hash='cnj-notes'};
+$('vClient').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);setView()};
+addEventListener('hashchange',setView);
+
+$('ftype').onclick=e=>{const b=e.target.closest('button');if(!b)return;ftype=b.dataset.v;[...$('ftype').children].forEach(x=>x.setAttribute('aria-pressed',x==b));fillLoc();calc()};
+const dep=()=>{$('raiseBox').hidden=!$('raise').checked;$('capexBox').hidden=!$('capex').checked;$('visitBox').hidden=!$('visit').checked};
+$('f').addEventListener('input',()=>{dep();calc()});$('f').addEventListener('change',()=>{dep();calc()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('loc').addEventListener('change',()=>{const v=$('loc').value;if(v.includes('(South)')||v=='Region: Southern NJ')$('wage').value='ph';else if(v.startsWith('Greater Princeton'))$('wage').value='tp';else $('wage').value='ny';calc()});
+$('addRole').onclick=()=>{roleRow(1,1);calc()};
+$('sizeBtn').onclick=()=>{const p=read();$('sqft').value=Math.round(p.jobs*(+$('sfpp').value||150)/100)*100;calc()};
+function boot(){
+  $('roles').innerHTML='';SAMPLE_ROLES.forEach(([i,n])=>roleRow(i,n));
+  ftype='office';[...$('ftype').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v=='office'));
+  $('sector').value='ls';fillLoc();months();dep();setView();calc();
+}
+$('resetBtn').onclick=()=>setTimeout(boot,0);
+boot();
+}
+</script>
+</body>
+</html>
