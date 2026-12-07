@@ -47,3 +47,11 @@ Programme details change often. Executive Order 28 (10 Nov 2026) started a revie
 ## Map
 
 The New Jersey county outlines are built into `index.html` (constant `NJMAP`), drawn from the `us-atlas` package (US Census Bureau cartographic boundaries, 1:10m), along with the New York, Pennsylvania and Delaware outlines, so the map needs no outside tiles. Pin positions for each location are approximate and set in `LOCXY`; county label offsets are in `OFFS`.
+
+## Film, TV and digital media
+
+When the sector is "Film and digital media", extra inputs appear and five programmes are checked: Film Tax Credit (Legacy), Film-Lease Production Company, Digital Media Tax Credit, Post-Production Tax Credit and Studio Partner designation. Rules come from the NJEDA Film and Digital Media Tax Credit FAQ (2026) and NJEDA flyers, checked against njeda.gov/film on 7 Dec 2026. The digital media allocation was oversubscribed at that date.
+
+## CSV export
+
+The cost section has **Download CSV** (saves `NJ-setup-costs-<company>.csv`, opens in Excel with UTF-8) and **Copy CSV** (copies tab-separated rows to paste into Excel or Google Sheets). Downloads work on the Vercel site and in the claude.ai preview (which may ask the viewer to confirm the save).
