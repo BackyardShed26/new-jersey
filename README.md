@@ -43,3 +43,7 @@ All figures sit near the top of the `<script>` block in `index.html`:
 When Cushman & Wakefield publishes a new quarter, update `OFF`, `IND` and `NJTOT` and the "Q3 2026" labels. Search the file for `Q3 2026` and `5 Dec` / `5 December 2026` to find every date label.
 
 Programme details change often. Executive Order 28 (10 Nov 2026) started a review of NJ incentives, so recheck `PROGS` in early 2027.
+
+## Map
+
+The New Jersey county outlines are built into `index.html` (constant `NJMAP`), drawn from the `us-atlas` package (US Census Bureau cartographic boundaries, 1:10m), along with the New York, Pennsylvania and Delaware outlines, so the map needs no outside tiles. Pin positions for each location are approximate and set in `LOCXY`; county label offsets are in `OFFS`.
