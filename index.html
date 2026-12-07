@@ -262,6 +262,8 @@ body.notes .notes-only{display:block}
 .njmap figcaption{text-align:center}
 
 .tp .note{margin:10px 0 0}
+.exp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.exp .small{flex:1 1 18em}
 .gt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:3px solid var(--ink);margin-top:20px;padding-top:10px;font-weight:800;font-size:20px}
 @media(max-width:860px){.costs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tp{padding:12px}.tp table{font-size:13px}.tp th,.tp td{padding:6px 4px}}
@@ -287,6 +289,7 @@ body.notes .notes-only{display:block}
       </div>
     </div>
     <div class="gt"><span>Year-one running cost (salaries and space)</span><span class="num" id="gtV">–</span></div>
+    <div class="exp"><button type="button" class="btn fill" id="csvDl">Download CSV</button><button type="button" class="btn" id="csvCp">Copy CSV</button><span class="small" id="csvMsg">Exports the facility and salary tables. Copy CSV pastes straight into Excel or Google Sheets.</span></div>
   </div>
 </section>
 
@@ -640,6 +643,31 @@ function calc(){
 }
 $('srcList').innerHTML=['NJEDA programme pages (njeda.gov), checked 5 Dec 2026','Project files: Next NJ Manufacturing overview, NOL At a Glance (29 Jun 2026) and FAQ (3 Aug 2026), Angel Investor Tax Credit brochure (Jun 2026) and FAQ, Angel Match checklist and FAQ (Jun 2026), Evergreen FAQ (6 Jul 2026)','Project files: Film and Digital Media Tax Credit FAQ (2026) and NJEDA film flyers (Legacy, Film-Lease, Digital Media)','Cushman & Wakefield New Jersey Office and Industrial reports, Q3 2026; Philadelphia Industrial and Suburban Office reports, Q3 2026 (Southern NJ)','BLS OEWS May 2025 metro releases: New York–Newark–Jersey City, Trenton–Princeton, Philadelphia–Camden–Wilmington','NJ Business Events Directory, jersey-event-scout.lovable.app'].map(t=>`<li>${esc(t)}</li>`).join('');
 
+function costCSV(tab){
+  const p=read(),L=last,q=v=>{v=String(v??'');return tab?v.replace(/[\t\n]/g,' '):(/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)};
+  const FT={office:'Office',wd:'Warehouse and distribution',mf:'Manufacturing',ht:'R&D / flex'},WA={ny:'New York-Newark-Jersey City',tp:'Trenton-Princeton',ph:'Philadelphia-Camden-Wilmington'};
+  const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const rows=[['NJ Setup Planner: cost estimate'],['Company',p.co],['Exported',today],[],
+   ['FACILITY','Value','Unit'],['Facility type',FT[p.ftype],''],['Location',p.loc,''],['Size',p.sqft,'sq ft'],
+   [p.ftype=='office'?(($('cls').value=='a'?'Class A':'All classes')+' asking rent'):'Weighted net asking rent',L.r.toFixed(2),'$ per sq ft per year'],
+   ['Extra occupancy costs',p.opex.toFixed(2),'$ per sq ft per year'],['Tenure',p.own=='own'?'Buy / own':'Lease',''],['Building',p.build=='new'?'New construction':'Existing building, fit-out',''],
+   ['Annual space cost',Math.round(L.space),'$'],['CAPEX in NJ (one-off)',p.capex,'$'],[],
+   ['SALARIES','Hires','Salary each ($)','Annual total ($)','Salary source']];
+  [...$('roles').children].forEach(dv=>{const n=+dv.children[1].value||0,sl=+dv.children[2].value||0;if(n>0)rows.push([ROLES[+dv.children[0].value][0],n,sl,n*sl,dv.children[2].dataset.auto=='1'?'BLS mean wage':'Company figure'])});
+  rows.push(['Total',p.jobs,p.jobs?Math.round(L.sal/p.jobs):'',Math.round(L.sal),'']);
+  rows.push([],['YEAR-ONE RUNNING COST (salaries and space)',Math.round(L.run),'$'],['Year one including CAPEX',Math.round(L.run+p.capex),'$'],[],
+   ['Notes'],['Excludes benefits, payroll taxes and other employer on-costs.'],['Rent: Cushman & Wakefield, Q3 2026. Wages: BLS OEWS May 2025, '+WA[$('wage').value]+' area (hourly mean x 2,080).'],
+   ['This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.']);
+  return rows.map(r=>r.map(q).join(tab?'\t':',')).join('\r\n');
+}
+const csvName=()=>'NJ-setup-costs-'+(read().co.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'company')+'.csv';
+let dlNS=null;const inViewer=!!(window.claude&&window.claude.use);
+if(inViewer){window.claude.use('downloads').then(ns=>{dlNS=ns}).catch(()=>{})}
+$('csvDl').onclick=async()=>{const data='﻿'+costCSV();
+  if(inViewer){if(!dlNS){$('csvMsg').textContent='Download is not available in this view. Use Copy CSV instead.';return}
+    try{await dlNS.save({filename:csvName(),data});$('csvMsg').textContent='CSV saved.'}catch(e){$('csvMsg').textContent='Download was declined or blocked. Use Copy CSV instead.'}return}
+  try{const u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=csvName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('csvMsg').textContent='CSV downloaded.'}catch(e){$('csvMsg').textContent='Download blocked here. Use Copy CSV instead.'}};
+$('csvCp').onclick=async()=>{try{await navigator.clipboard.writeText(costCSV(true));$('csvMsg').textContent='Copied. Paste into Excel or Google Sheets.'}catch(e){$('csvMsg').textContent='Copy was blocked by the browser.'}};
 function summary(){
   const L=last,p=L.pr;const o=[`${p.co}: New Jersey setup summary (estimates)`,``,`Staff: ${p.nonus} outside the US, ${p.usother} US not in NJ, ${p.usnj} in NJ today; US parent: ${({will:'will set one up',has:'yes',no:'no'})[p.parent]}`,`Plan: ${p.jobs} NJ hires, ${p.sqft.toLocaleString()} sq ft ${({office:'office',wd:'warehouse',mf:'manufacturing',ht:'R&D/flex'})[p.ftype]} at ${p.loc}, sector: ${p.sec[1]}`,
   `Year-one running cost: ${fmt(L.run)} (salaries ${fmt(L.sal)}, space ${fmt(L.space)} at $${L.r.toFixed(2)}/sq ft)`,p.capex?`CAPEX: ${fmt(p.capex)}`:'',``,`Programmes:`];
