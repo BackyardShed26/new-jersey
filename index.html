@@ -71,6 +71,7 @@ input,select{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:8px 1
 .seg button{flex:1 1 auto;font:600 14px "Libre Franklin",sans-serif;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dep[hidden]{display:none}
+fieldset[hidden]{display:none}
 .roles{display:grid;gap:8px}
 .role{display:grid;grid-template-columns:minmax(0,1fr) 5em 7.5em 44px;gap:6px;align-items:center}
 .role button{min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--claret);border-radius:6px;font-size:20px;cursor:pointer}
@@ -121,6 +122,15 @@ input,select{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:8px 1
         <label class="chk"><input type="checkbox" id="ip" checked>Holds patents, copyrights or exclusive licences</label>
         <label class="chk"><input type="checkbox" id="mwbe">NJ-certified minority- or women-owned business (or will apply)</label>
         <label class="chk"><input type="checkbox" id="compete" checked>Also weighing another US state for this project</label>
+      </fieldset>
+
+      <fieldset id="filmBox">
+        <legend>Film, TV and digital media</legend>
+        <label>Type of work in NJ<select id="filmType"><option value="film">Film or TV production (feature, series, documentary, game or talk show)</option><option value="dm">Digital media content (animation, games, VFX, interactive)</option><option value="post">Post-production only</option></select></label>
+        <label>NJ qualified spend in a single tax year ($)<input id="filmSpend" type="number" min="0" step="50000" value="3000000"></label>
+        <label class="chk"><input type="checkbox" id="w2">W-2 wages are at least 50% of qualified digital media spend</label>
+        <label class="chk"><input type="checkbox" id="flpf">Will lease space at a designated Film-Lease Partner Facility</label>
+        <label class="chk"><input type="checkbox" id="reality">It's a reality show</label>
       </fieldset>
 
       <fieldset>
@@ -209,7 +219,12 @@ input,select{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:8px 1
 <style>
 .progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:14px;margin-top:18px}
 .card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start}
-.card h3 a{color:inherit;text-decoration:none}
+.card h3 a{color:var(--teal);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.card h3 a:hover{text-decoration-thickness:3px}
+.card h3 a::after{content:" \2197";font-size:.85em;text-decoration:none;display:inline-block;margin-left:2px}
+.card .more{font-size:14px;font-weight:600;color:var(--teal);text-decoration:none}
+.card .more:hover{text-decoration:underline}
+.hint{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--teal)}
 .chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
 .f-yes{color:var(--teal)}.f-maybe{color:var(--amber)}.f-no{color:var(--mute)}.f-closed{color:var(--claret)}
 .card ul{margin:0;padding-left:18px;font-size:15px}
@@ -277,7 +292,9 @@ body.notes .notes-only{display:block}
 
 <section class="band" style="border-top:1px solid var(--rule)">
   <div class="wrap">
-    <h2 id="progHead">Programmes matched to this plan</h2>
+    <h2>Potential NJEDA Programs</h2>
+    <p id="progHead" style="margin:6px 0 0;font-weight:600">–</p>
+    <p class="hint">↗ Click a programme name to open its page on njeda.gov for full details</p>
     <p class="small" style="margin:6px 0 0">Rules checked against NJEDA pages and the programme files on 5 December 2026. NJEDA decides eligibility; treat this as a shortlist to discuss with the CNJ team in New Jersey.</p>
     <div class="progs" id="progs"></div>
   </div>
@@ -419,6 +436,7 @@ function read(){
     loss:$('loss').checked,ip:$('ip').checked,mwbe:$('mwbe').checked,compete:$('compete').checked,ftype,loc:$('loc').value,sqft:+$('sqft').value||0,
     build:$('build').value,own:$('own').value,opex:+$('opex').value||0,roles,jobs,founders:+$('founders').value||0,
     raise:$('raise').checked,amt:$('raise').checked?(+$('raiseAmt').value||0):0,instr:$('instr').value,lead:$('lead').value,closed:$('closed').checked,
+    filmType:$('filmType').value,filmSpend:+$('filmSpend').value||0,w2:$('w2').checked,flpf:$('flpf').checked,reality:$('reality').checked,
     capex:$('capex').checked?(+$('capexAmt').value||0):0,mix:$('capexMix').value,green:$('green').checked,visit:$('visit').checked,month:+$('month').value};
 }
 
@@ -532,6 +550,32 @@ const PROGS=[
   what:'Seed grants of up to $75,000 for early-stage NJ-based clean tech R&D, plus R&D vouchers for lab and facility access.',
   rules:['Early-stage, NJ-based clean tech company','Seed grant rounds open periodically; Round 4 has awarded','R&D Voucher Round 3 had $878,541 left on 20 Aug 2026'],
   test(p){if(p.sec[0]!='ce')return T('no',['Clean tech only'],null);return T('maybe',['Check the next round; best after the NJ entity exists'],{lo:0,hi:75000,note:'Seed grant up to $75,000'})}},
+ {id:'film',name:'Film Tax Credit (Legacy)',kind:'Transferable tax credit',url:'https://www.njeda.gov/film/',src:'[Doc: FAQ_2026-v1.pdf; Doc: 11.6.25-Legacy-with-NJ-Hiring-Bonus flyer; Doc: 11.6.25-FilmLeasePartnerFacilities flyer; Doc: 3.17.26-DigitalMediaTaxCredit_Updated flyer; Web: njeda.gov/film, as of 7 Dec 2026]',
+  what:'Credit of 35% on NJ wages and on goods and services used in NJ outside the 30-mile radius of Columbus Circle, 30% on goods and services used inside it, plus a 4% NJ Hiring Bonus. $100 million annual allocation, first come, first served.',
+  rules:['At least $1 million of qualified expenses in a single tax year, or at least 60% of total production expenses (excluding post-production) through vendors authorised to do business in NJ','Must meet the definition of a "film" and shoot at least one principal photography day in NJ','Reality shows need a minimum four-episode order from a major network or streamer','Every non-payroll vendor must hold an NJ Business Registration Certificate when the cost is incurred','Above-the-line pay capped at $750,000 per person; 6.37% withholding on loan-outs and contractors','Hiring Bonus needs an approved plan to hire at least 25% of NJ employees from economically disadvantaged areas','Credits transferable against CBT or Gross Income Tax; about 2–3 months to approval and 5–6 months from CPA certification to issuance'],
+  test(p){if(p.sec[0]!='fm'||p.filmType!='film')return T('no',[],null);const w=[];let fit='yes';
+    if(p.filmSpend<1e6){fit='maybe';w.push('Under $1 million of NJ spend, so it must qualify through the 60% NJ-vendor test')}else w.push('Clears the $1 million qualified spend threshold');
+    if(p.reality)w.push('Reality show: needs a four-episode order from a major network or streamer');
+    if(p.flpf)w.push('Leasing at a Film-Lease Partner Facility points to the higher Film-Lease Production Company rates instead');
+    return T(fit,w,null)}},
+ {id:'flpc',name:'Film-Lease Production Company',kind:'Transferable tax credit',url:'https://www.njeda.gov/film/',src:'[Doc: FAQ_2026-v1.pdf; Doc: 11.6.25-Legacy-with-NJ-Hiring-Bonus flyer; Doc: 11.6.25-FilmLeasePartnerFacilities flyer; Doc: 3.17.26-DigitalMediaTaxCredit_Updated flyer; Web: njeda.gov/film, as of 7 Dec 2026]',
+  what:'Productions that lease space at a designated Film-Lease Partner Facility get 40% on NJ wages and on goods and services outside the 30-mile radius, 35% inside it, plus bonuses capped at 5%. Separate $150 million annual allocation and queue.',
+  rules:['Commit to lease or occupy space at a designated Film-Lease Partner Facility (only three can be designated) and shoot at least 50% of total principal photography days in NJ','If the facility has a certificate of occupancy: at least 50% of NJ shoot days at the facility, or facility spend over 33% of total qualified spend','If not yet: a lease of at least 36,000 sq ft for at least 3 years from the temporary certificate of occupancy','Bonuses: NJ Hiring 4%, Promote NJ 4%, capped at 5% combined','Credit can be recaptured if the designation requirements are not met'],
+  test(p){if(p.sec[0]!='fm'||p.filmType!='film')return T('no',[],null);return p.flpf?T('yes',['Leasing at a Film-Lease Partner Facility'],null):T('maybe',['Only if the production leases space at a designated Film-Lease Partner Facility'],null)}},
+ {id:'digital',name:'Digital Media Tax Credit',kind:'Transferable tax credit',url:'https://www.njeda.gov/film/',src:'[Doc: FAQ_2026-v1.pdf; Doc: 11.6.25-Legacy-with-NJ-Hiring-Bonus flyer; Doc: 11.6.25-FilmLeasePartnerFacilities flyer; Doc: 3.17.26-DigitalMediaTaxCredit_Updated flyer; Web: njeda.gov/film, as of 7 Dec 2026]',
+  what:'30% of qualified digital media content production expenses, 35% on goods and services from vendors based mainly in southern NJ counties, plus a 4% NJ Hiring Bonus. $30 million annual allocation, currently oversubscribed.',
+  rules:['At least $2 million of NJ vendor expenses in a single tax year','At least 50% of qualified digital media expenses must be wages paid to W-2 employees','No principal photography in NJ needed','Allocation is oversubscribed: approvals are funded from future fiscal years, so issuance waits until that year starts','Marketing, website and content licensing costs do not qualify'],
+  test(p){if(p.sec[0]!='fm'||p.filmType!='dm')return T('no',[],null);const w=[];let fit='yes';
+    if(p.filmSpend<2e6){fit='no';w.push('NJ spend under the $2 million minimum')}
+    if(!p.w2){fit='no';w.push('W-2 wages must be at least 50% of qualified spend')}
+    w.push('Allocation oversubscribed: credits from a future fiscal year');return T(fit,w,null)}},
+ {id:'post',name:'Post-Production Tax Credit',kind:'Transferable tax credit',url:'https://www.njeda.gov/film/',src:'[Doc: FAQ_2026-v1.pdf; Doc: 11.6.25-Legacy-with-NJ-Hiring-Bonus flyer; Doc: 11.6.25-FilmLeasePartnerFacilities flyer; Doc: 3.17.26-DigitalMediaTaxCredit_Updated flyer; Web: njeda.gov/film, as of 7 Dec 2026]',
+  what:'40% of qualified post-production expenses at a Film-Lease Partner Facility, by a Film-Lease Post-Production Company or by a Studio Partner; 35% through a qualified post-production company. Plus a 4% NJ Hiring Bonus. Draws on the oversubscribed digital media allocation.',
+  rules:['At least $500,000 of post-production expenses, including visual effects, in a single tax year','Open to productions that did not film in NJ','Several qualified post-production companies can be combined to reach $500,000 if each is registered in NJ when costs are incurred','Approvals currently funded from future fiscal years'],
+  test(p){if(p.sec[0]!='fm'||p.filmType!='post')return T('no',[],null);if(p.filmSpend<5e5)return T('no',['Post-production spend under $500,000'],null);return T('yes',[p.flpf?'Work at a Film-Lease Partner Facility points to the 40% rate':'Through a qualified post-production company','Allocation oversubscribed: credits from a future fiscal year'],null)}},
+ {id:'studio',name:'Studio Partner designation',kind:'Transferable tax credit',url:'https://www.njeda.gov/film/',src:'[Doc: FAQ_2026-v1.pdf; Doc: 11.6.25-Legacy-with-NJ-Hiring-Bonus flyer; Doc: 11.6.25-FilmLeasePartnerFacilities flyer; Doc: 3.17.26-DigitalMediaTaxCredit_Updated flyer; Web: njeda.gov/film, as of 7 Dec 2026]',
+  what:'A flat 40% credit plus up to 5% in bonuses for production companies that develop, buy or sign a 10-year lease on a production facility of 250,000 sq ft or more. Separate $150 million annual allocation.',rules:['All designations are currently filled'],
+  test(p){return p.sec[0]=='fm'?T('closed',['All Studio Partner designations are currently filled'],null):T('no',[],null)}},
  {id:'ai',name:'Next NJ AI',kind:'Tax credit',url:'https://www.njeda.gov/nextnjai/',src:'[Web: njeda.gov/nextnjai, as of 5 Dec 2026]',
   what:'AI tax credit programme. Fully allocated after its total was cut to $250 million in August 2026; no new applications.',rules:[],
   test(p){return p.sec[0]=='it'?T('closed',['Fully allocated; no new applications'],null):T('no',[],null)}},
@@ -566,18 +610,19 @@ function calc(){
   $('legend').innerHTML=all.map(s=>`<div><span><i class="sw" style="background:${s[2]}"></i>${s[0]}</span><b class="num">${fmt(s[1])}</b></div>`).join('')+
     `<div><span>Rent used</span><b class="num">$${r.toFixed(2)}/sq ft${fb?' (region avg)':''}</b></div><div><span>Year one incl. CAPEX</span><b class="num">${fmt(run+pr.capex)}</b></div>`;
   const res=PROGS.map(g=>({g,...g.test(pr)})).sort((a,b)=>ORDER[a.fit]-ORDER[b.fit]);
-  const shown=res.filter(x=>x.fit!='no'||['emerge','nextmfg','nol','angelmatch','angelcredit','evergreen'].includes(x.g.id));
+  const shown=res.filter(x=>x.fit!='no'||(['film','flpc','digital','post'].includes(x.g.id)&&x.why.length)||['emerge','nextmfg','nol','angelmatch','angelcredit','evergreen'].includes(x.g.id));
   const nYes=res.filter(x=>x.fit=='yes').length,nMay=res.filter(x=>x.fit=='maybe').length;
   const top=res.filter(x=>x.fit=='yes'||x.fit=='maybe');
   $('incv').textContent=`${nYes} likely, ${nMay} to check`;
   $('incl').textContent='NJEDA programmes matched to this plan';
   $('incBars').innerHTML=top.length?top.map(x=>`<li><b>${esc(x.g.name.split(' (')[0])}</b> <span class="small">${LABEL[x.fit]} · ${esc(x.g.kind)}</span></li>`).join(''):'<li class="small">No programme is a fit on these figures yet.</li>';
-  $('progHead').textContent=`${nYes} likely ${nYes==1?'fit':'fits'} and ${nMay} to check for ${pr.co}`;
+  $('progHead').textContent=`${nYes} likely ${nYes==1?'fit':'fits'} and ${nMay} to check for ${pr.co}.`;
   $('headline').textContent=`${pr.co} in New Jersey: about ${short(run)} a year to run`;
   $('progs').innerHTML=shown.map(x=>`<article class="card"><div><span class="chip f-${x.fit}">${LABEL[x.fit]}</span> <span class="small">${esc(x.g.kind)}</span></div>
-    <h3><a href="${x.g.url}" target="_blank" rel="noopener">${esc(x.g.name)}</a></h3><p style="margin:0;font-size:15px">${esc(x.g.what)}</p>
+    <h3><a href="${x.g.url}" target="_blank" rel="noopener" title="Open on njeda.gov">${esc(x.g.name)}</a></h3><p style="margin:0;font-size:15px">${esc(x.g.what)}</p>
     ${x.why.length?`<div class="why">${x.why.map(esc).join('. ')}.</div>`:''}
     ${x.g.rules.length?`<details><summary>Rules that decide it</summary><ul>${x.g.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>`:''}
+    <a class="more" href="${x.g.url}" target="_blank" rel="noopener">Full details on njeda.gov ↗</a>
     <div class="src notes-only">${esc(x.g.src)}</div></article>`).join('');
   /* events */
   const tabs=['Networking','Conferences'];if(pr.raise)tabs.push('Investor');if(pr.age<8||pr.raise)tabs.push('Startup');if(['mf','wd'].includes(pr.ftype)||['cm','wd','tl','am','fb'].includes(pr.sec[0]))tabs.push('Trade Fairs');tabs.push('Workshops');
@@ -593,7 +638,7 @@ function calc(){
   $('handoff').innerHTML=[`Exact NJ municipality or shortlist, to check Emerge location tier and Opportunity Zone status`,`Competing states and decision date (Emerge material-factor test)`,`US headcount and NJ residency of hires (NOL, Angel tax credit and Angel Match tests use NJ shares)`,`Round timing, instrument and lead investor; whether the lead could become a Qualified Venture Firm`,`Planned median salary against the county median`,`US parent or subsidiary structure, and whether it is registered with NJ Treasury (tax clearance is needed for most programmes)`].map(t=>`<li>${esc(t)}</li>`).join('');
   last={pr,run,sal,space,r,res:shown,tabs,mName};
 }
-$('srcList').innerHTML=['NJEDA programme pages (njeda.gov), checked 5 Dec 2026','Project files: Next NJ Manufacturing overview, NOL At a Glance (29 Jun 2026) and FAQ (3 Aug 2026), Angel Investor Tax Credit brochure (Jun 2026) and FAQ, Angel Match checklist and FAQ (Jun 2026), Evergreen FAQ (6 Jul 2026)','Cushman & Wakefield New Jersey Office and Industrial reports, Q3 2026; Philadelphia Industrial and Suburban Office reports, Q3 2026 (Southern NJ)','BLS OEWS May 2025 metro releases: New York–Newark–Jersey City, Trenton–Princeton, Philadelphia–Camden–Wilmington','NJ Business Events Directory, jersey-event-scout.lovable.app'].map(t=>`<li>${esc(t)}</li>`).join('');
+$('srcList').innerHTML=['NJEDA programme pages (njeda.gov), checked 5 Dec 2026','Project files: Next NJ Manufacturing overview, NOL At a Glance (29 Jun 2026) and FAQ (3 Aug 2026), Angel Investor Tax Credit brochure (Jun 2026) and FAQ, Angel Match checklist and FAQ (Jun 2026), Evergreen FAQ (6 Jul 2026)','Project files: Film and Digital Media Tax Credit FAQ (2026) and NJEDA film flyers (Legacy, Film-Lease, Digital Media)','Cushman & Wakefield New Jersey Office and Industrial reports, Q3 2026; Philadelphia Industrial and Suburban Office reports, Q3 2026 (Southern NJ)','BLS OEWS May 2025 metro releases: New York–Newark–Jersey City, Trenton–Princeton, Philadelphia–Camden–Wilmington','NJ Business Events Directory, jersey-event-scout.lovable.app'].map(t=>`<li>${esc(t)}</li>`).join('');
 
 function summary(){
   const L=last,p=L.pr;const o=[`${p.co}: New Jersey setup summary (estimates)`,``,`Staff: ${p.nonus} outside the US, ${p.usother} US not in NJ, ${p.usnj} in NJ today; US parent: ${({will:'will set one up',has:'yes',no:'no'})[p.parent]}`,`Plan: ${p.jobs} NJ hires, ${p.sqft.toLocaleString()} sq ft ${({office:'office',wd:'warehouse',mf:'manufacturing',ht:'R&D/flex'})[p.ftype]} at ${p.loc}, sector: ${p.sec[1]}`,
@@ -608,7 +653,7 @@ function setView(){document.body.classList.toggle('notes',location.hash=='#cnj-n
 addEventListener('hashchange',setView);
 
 $('ftype').onclick=e=>{const b=e.target.closest('button');if(!b)return;ftype=b.dataset.v;[...$('ftype').children].forEach(x=>x.setAttribute('aria-pressed',x==b));fillLoc();calc()};
-const dep=()=>{$('raiseBox').hidden=!$('raise').checked;$('capexBox').hidden=!$('capex').checked;$('visitBox').hidden=!$('visit').checked};
+const dep=()=>{$('filmBox').hidden=$('sector').value!='fm';{const t=$('filmType').value,sh=(id,v)=>{$(id).closest('label').style.display=v?'':'none'};sh('w2',t=='dm');sh('flpf',t!='dm');sh('reality',t=='film')}$('raiseBox').hidden=!$('raise').checked;$('capexBox').hidden=!$('capex').checked;$('visitBox').hidden=!$('visit').checked};
 $('f').addEventListener('input',()=>{dep();calc()});$('f').addEventListener('change',()=>{dep();calc()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('loc').addEventListener('change',()=>{const v=$('loc').value;if(v.includes('(South)')||v=='Region: Southern NJ')$('wage').value='ph';else if(v.startsWith('Greater Princeton'))$('wage').value='tp';else $('wage').value='ny';calc()});
