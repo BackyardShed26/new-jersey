@@ -50,9 +50,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
       <p>Enter the plan for an office, warehouse or plant. The page estimates year-one running costs and matches current NJEDA programmes, with the rules that decide eligibility. Prepared by Choose New Jersey, UK &amp; Ireland.</p>
       <p class="disc">This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.</p>
     </div>
-    <div class="views" role="group" aria-label="View">
-      <button id="vClient" aria-pressed="true">Client view</button>
-      <button id="vNotes" aria-pressed="false">CNJ notes</button>
+    <div class="views">
       <button id="copy" class="btn fill">Copy summary</button>
     </div>
   </div>
@@ -606,9 +604,7 @@ function summary(){
 }
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy summary',1800)};
 
-function setView(){const n=location.hash=='#cnj-notes';document.body.classList.toggle('notes',n);$('vNotes').setAttribute('aria-pressed',n);$('vClient').setAttribute('aria-pressed',!n)}
-$('vNotes').onclick=()=>{location.hash='cnj-notes'};
-$('vClient').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);setView()};
+function setView(){document.body.classList.toggle('notes',location.hash=='#cnj-notes')}
 addEventListener('hashchange',setView);
 
 $('ftype').onclick=e=>{const b=e.target.closest('button');if(!b)return;ftype=b.dataset.v;[...$('ftype').children].forEach(x=>x.setAttribute('aria-pressed',x==b));fillLoc();calc()};

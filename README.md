@@ -25,8 +25,8 @@ To preview locally, open `index.html` in a browser, or run `npx serve .` in the 
 
 ## Views
 
-- Client view: the default.
-- CNJ notes: add `#cnj-notes` to the URL. Shows hand-off questions, flags, the Emerge location table and full sources. Send clients the URL without the hash.
+- Default view: for clients.
+- CNJ notes: there is no button; add `#cnj-notes` to the URL. Shows hand-off questions, flags and full sources. Send clients the URL without the hash.
 
 ## Updating the data
 
