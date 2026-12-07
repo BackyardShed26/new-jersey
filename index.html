@@ -221,6 +221,42 @@ input,select{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:8px 1
 .notes-only{display:none}
 body.notes .notes-only{display:block}
 </style>
+<style>
+.costs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,32px);margin-top:16px;align-items:start}
+.tp{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.tp table{border-collapse:collapse;width:100%;font-size:15px}
+.tp th,.tp td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+.tp th{font-size:13px;font-weight:600;color:var(--mute)}
+.tp .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800}
+.tp td.k{color:var(--mute);width:46%}
+.tp td.v{white-space:normal;text-align:right}
+.scroll{overflow-x:auto}
+.tp .note{margin:10px 0 0}
+.gt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:3px solid var(--ink);margin-top:20px;padding-top:10px;font-weight:800;font-size:20px}
+@media(max-width:860px){.costs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tp{padding:12px}.tp table{font-size:13px}.tp th,.tp td{padding:6px 4px}}
+</style>
+<section class="band" id="costs" style="border-top:1px solid var(--rule)">
+  <div class="wrap">
+    <h2>Cost inputs behind the estimate</h2>
+    <p class="small" style="margin:6px 0 0">Year-one figures from the plan above. Excludes benefits, payroll taxes and other employer on-costs.</p>
+    <div class="costs">
+      <div class="tp">
+        <h3>Facility</h3>
+        <div class="scroll"><table><tbody id="facT"></tbody></table></div>
+        <p class="small note" id="facN"></p>
+      </div>
+      <div class="tp">
+        <h3>Salaries</h3>
+        <div class="scroll"><table><thead><tr><th>Role type</th><th class="r">Hires</th><th class="r">Salary each</th><th class="r">Annual total</th></tr></thead><tbody id="salT"></tbody></table></div>
+        <p class="small note" id="salN"></p>
+      </div>
+    </div>
+    <div class="gt"><span>Year-one running cost (salaries and space)</span><span class="num" id="gtV">–</span></div>
+  </div>
+</section>
+
 <section class="band" style="border-top:1px solid var(--rule)">
   <div class="wrap">
     <h2 id="progHead">Programmes matched to this plan</h2>
@@ -480,6 +516,15 @@ function calc(){
   const capexSeg=pr.capex?[['CAPEX (one-off)',pr.capex,'color-mix(in srgb,var(--ink) 30%,var(--bg))']]:[];
   const all=segs.concat(capexSeg),tot=all.reduce((a,s)=>a+s[1],0)||1;
   $('bar').innerHTML=all.map(s=>`<div title="${s[0]}" style="flex-basis:${s[1]/tot*100}%;background:${s[2]}"></div>`).join('');
+  {const FT={office:'Office',wd:'Warehouse and distribution',mf:'Manufacturing',ht:'R&D / flex'},WA={ny:'New York–Newark–Jersey City',tp:'Trenton–Princeton',ph:'Philadelphia–Camden–Wilmington'};
+   const basis=pr.ftype=='office'?(($('cls').value=='a'?'Class A':'All classes')+' asking rent'):'Weighted net asking rent ('+({wd:'warehouse/distribution',mf:'manufacturing',ht:'R&D/flex'})[pr.ftype]+')';
+   const rows=[['Facility type',FT[pr.ftype]],['Location',pr.loc],['Size',pr.sqft.toLocaleString('en-US')+' sq ft'],[basis,'$'+r.toFixed(2)+' /sq ft/yr'+(fb?' (region average)':'')],['Extra occupancy costs','$'+pr.opex.toFixed(2)+' /sq ft/yr'],['Tenure',pr.own=='own'?'Buy / own':'Lease'],['Building',pr.build=='new'?'New construction':'Existing building, fit-out']];
+   $('facT').innerHTML=rows.map(x=>`<tr><td class="k">${esc(x[0])}</td><td class="v">${esc(x[1])}</td></tr>`).join('')+`<tr class="tot"><td>Annual space cost</td><td class="r">${fmt(space)}</td></tr>`+(pr.capex?`<tr><td class="k">CAPEX in NJ (one-off)</td><td class="r">${fmt(pr.capex)}</td></tr>`:'');
+   $('facN').textContent=`Rent: Cushman & Wakefield MarketBeat, Q3 2026. ${pr.ftype=='office'?'The report does not say whether office rents are gross or net.':'Industrial rents are net, so taxes and CAM are extra.'}${pr.own=='own'?' Tenure is set to own, but the estimate still uses market rent as a proxy for occupancy cost.':''}`;
+   const rs=[...$('roles').children].map(d=>({n:ROLES[+d.children[0].value][0],h:+d.children[1].value||0,s:+d.children[2].value||0,own:d.children[2].dataset.auto!='1'})).filter(x=>x.h>0);
+   $('salT').innerHTML=(rs.length?rs.map(x=>`<tr><td>${esc(x.n)}${x.own?' <span class="small">(company figure)</span>':''}</td><td class="r">${x.h}</td><td class="r">${fmt(x.s)}</td><td class="r">${fmt(x.h*x.s)}</td></tr>`).join(''):'<tr><td colspan="4" class="small">No hires entered.</td></tr>')+`<tr class="tot"><td>Total</td><td class="r">${pr.jobs}</td><td class="r">${pr.jobs?fmt(sal/pr.jobs)+' avg':''}</td><td class="r">${fmt(sal)}</td></tr>`;
+   $('salN').textContent=`Salaries default to the BLS mean wage for the role type, ${WA[$('wage').value]} area, May 2025 (hourly mean × 2,080 hours). Rows marked "company figure" use an amount typed in.`;
+   $('gtV').textContent=fmt(run);}
   $('legend').innerHTML=all.map(s=>`<div><span><i class="sw" style="background:${s[2]}"></i>${s[0]}</span><b class="num">${fmt(s[1])}</b></div>`).join('')+
     `<div><span>Rent used</span><b class="num">$${r.toFixed(2)}/sq ft${fb?' (region avg)':''}</b></div><div><span>Year one incl. CAPEX</span><b class="num">${fmt(run+pr.capex)}</b></div>`;
   const res=PROGS.map(g=>({g,...g.test(pr)})).sort((a,b)=>ORDER[a.fit]-ORDER[b.fit]);
