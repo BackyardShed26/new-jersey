@@ -55,3 +55,14 @@ When the sector is "Film and digital media", extra inputs appear and five progra
 ## CSV export
 
 The cost section has **Download CSV** (saves `NJ-setup-costs-<company>.csv`, opens in Excel with UTF-8) and **Copy CSV** (copies tab-separated rows to paste into Excel or Google Sheets). Downloads work on the Vercel site and in the claude.ai preview (which may ask the viewer to confirm the save).
+
+## Page layout
+
+1. Company, film/TV, capital and visit inputs, with a cost summary table (salary costs, rental costs, CAPEX) and the programmes to look at first.
+2. **Location**: facility inputs beside the NJ map, then the facility cost estimate and travel times.
+3. **Staffing Costs**: new-hire inputs, then the salary cost table, the year-one total and the CSV export.
+4. Potential NJEDA Programs, events, footer.
+
+## Travel times
+
+Estimated in the page, not fetched live. Car: straight-line distance × 1.2, then 6 min + 0.8 min/km for the first 30 km and 0.65 min/km after that, plus 10 min for crossing into Manhattan. Train: the quickest nearby station within 30 km (constant `STNS`, with approximate typical journey times to New York Penn, Newark Penn and Philadelphia 30th Street) plus the trip to the station. Each row links to Google Maps for live car and transit times. Adjust `STNS` if a station time is off.

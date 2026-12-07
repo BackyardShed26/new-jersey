@@ -95,9 +95,10 @@ fieldset[hidden]{display:none}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}}
 @media(max-width:600px){.role,.rhead{grid-template-columns:minmax(0,1fr) 4.2em 6.5em 44px}.incrow{grid-template-columns:minmax(0,1fr) auto}.incrow .track{grid-column:1/-1;order:3}}
 </style>
+<form id="f" autocomplete="off">
 <main class="band">
   <div class="wrap main">
-    <form class="inputs" id="f" autocomplete="off">
+    <div class="inputs">
       <p class="small" id="sampleNote">Opens with a sample company (a UK medtech, 25 staff, Central NJ office). Replace with the prospect's numbers.</p>
       <fieldset>
         <legend>Company</legend>
@@ -134,36 +135,6 @@ fieldset[hidden]{display:none}
       </fieldset>
 
       <fieldset>
-        <legend>Facility</legend>
-        <div class="seg" id="ftype" role="group" aria-label="Facility type">
-          <button type="button" data-v="office" aria-pressed="true">Office</button>
-          <button type="button" data-v="wd" aria-pressed="false">Warehouse</button>
-          <button type="button" data-v="mf" aria-pressed="false">Manufacturing</button>
-          <button type="button" data-v="ht" aria-pressed="false">R&amp;D / flex</button>
-        </div>
-        <label>Location (Cushman &amp; Wakefield, Q3 2026)<select id="loc"></select></label>
-        <div class="row2">
-          <label>Size (sq ft)<input id="sqft" type="number" min="0" step="100" value="4000"></label>
-          <label id="clsL">Building class<select id="cls"><option value="all">All classes</option><option value="a">Class A</option></select></label>
-        </div>
-        <div class="row2">
-          <label>Building<select id="build"><option value="rehab">Existing building, fit-out</option><option value="new">New construction</option></select></label>
-          <label>Tenure<select id="own"><option value="lease">Lease</option><option value="own">Buy / own</option></select></label>
-        </div>
-        <label>Extra occupancy costs ($/sq ft/yr, e.g. taxes, CAM, utilities)<input id="opex" type="number" min="0" step="0.5" value="0"></label>
-      </fieldset>
-
-      <fieldset>
-        <legend>New hires in New Jersey</legend>
-        <label>Wage area (BLS, May 2025)<select id="wage"><option value="ny">New York–Newark–Jersey City (most of North &amp; Central NJ)</option><option value="tp">Trenton–Princeton (Mercer County)</option><option value="ph">Philadelphia–Camden–Wilmington (South NJ)</option></select></label>
-        <div class="rhead"><span>Role type</span><span>Hires</span><span>Salary ($)</span><span></span></div>
-        <div class="roles" id="roles"></div>
-        <button type="button" class="btn" id="addRole">Add a role</button>
-        <label>Full-time founders or C-level based in NJ<input id="founders" type="number" min="0" step="1" value="2"></label>
-        <p class="small">Salary fills with the area's mean wage for the role type; type over it to use the company's own figure.</p>
-      </fieldset>
-
-      <fieldset>
         <legend>Capital</legend>
         <label class="chk"><input type="checkbox" id="raise" checked>Raising capital in the next 12 months</label>
         <div class="dep row2" id="raiseBox">
@@ -187,25 +158,20 @@ fieldset[hidden]{display:none}
       </fieldset>
 
       <fieldset>
-        <legend>Assumptions</legend>
-        <div class="row2">
-          <label>Office sq ft per person<input id="sfpp" type="number" min="50" step="10" value="150"></label>
-        </div>
-        <p class="small">Sq ft per person is a planning assumption, used only by the size button. Costs exclude benefits, payroll taxes and other employer on-costs.</p>
-        <button type="button" class="btn" id="sizeBtn">Size office from headcount</button>
+        <legend>Reset</legend>
+        <p class="small" style="margin:0">Costs exclude benefits, payroll taxes and other employer on-costs.</p>
         <button type="reset" class="btn" id="resetBtn">Reset to sample</button>
       </fieldset>
-    </form>
+    </div>
 
     <section class="result" aria-live="polite">
       <div class="big">
-        <div class="cost"><b id="yr1" class="num">–</b><span>Estimated year-one running cost (salaries and space)</span></div>
+        <div class="cost"><b id="yr1" class="num">–</b><span>Estimated year-one running cost (salaries and rent)</span></div>
         <div class="gain"><b id="incv" class="num">–</b><span id="incl">NJEDA programmes that are likely fits</span></div>
       </div>
-      <div>
-        <h3 style="margin-bottom:8px">Where year one goes</h3>
-        <div class="stackbar" id="bar"></div>
-        <div class="legend" id="legend" style="margin-top:8px"></div>
+      <div class="tp">
+        <h3>Cost summary</h3>
+        <div class="scroll"><table><tbody id="sumT"></tbody></table></div>
       </div>
       <div>
         <h3 style="margin-bottom:8px">Programmes to look at first</h3>
@@ -268,30 +234,89 @@ body.notes .notes-only{display:block}
 @media(max-width:860px){.costs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tp{padding:12px}.tp table{font-size:13px}.tp th,.tp td{padding:6px 4px}}
 </style>
-<section class="band" id="costs" style="border-top:1px solid var(--rule)">
+<style>
+.locgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:16px;align-items:start}
+.locgrid>fieldset,.locgrid>.tp{height:100%}
+.tt td.c{white-space:nowrap}
+.tt a{font-size:13px;font-weight:600;white-space:nowrap}
+.staffwrap{display:grid;gap:16px;margin-top:16px}
+@media(max-width:860px){.locgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tt td.c{white-space:normal}.tt th:last-child{font-size:0}.tt th:last-child::after{content:'Live';font-size:13px}}
+</style>
+<section class="band" id="location" style="border-top:1px solid var(--rule)">
   <div class="wrap">
-    <h2>Cost inputs behind the estimate</h2>
-    <p class="small" style="margin:6px 0 0">Year-one figures from the plan above. Excludes benefits, payroll taxes and other employer on-costs.</p>
-    <div class="costs">
+    <h2>Location</h2>
+    <p class="small" style="margin:6px 0 0">Pick the facility type and location; the map, rent and travel times update as you go.</p>
+    <div class="locgrid">
+      <fieldset>
+        <legend>Facility</legend>
+        <div class="seg" id="ftype" role="group" aria-label="Facility type">
+          <button type="button" data-v="office" aria-pressed="true">Office</button>
+          <button type="button" data-v="wd" aria-pressed="false">Warehouse</button>
+          <button type="button" data-v="mf" aria-pressed="false">Manufacturing</button>
+          <button type="button" data-v="ht" aria-pressed="false">R&amp;D / flex</button>
+        </div>
+        <label>Location (Cushman &amp; Wakefield, Q3 2026)<select id="loc"></select></label>
+        <div class="row2">
+          <label>Size (sq ft)<input id="sqft" type="number" min="0" step="100" value="4000"></label>
+          <label id="clsL">Building class<select id="cls"><option value="all">All classes</option><option value="a">Class A</option></select></label>
+        </div>
+        <div class="row2">
+          <label>Building<select id="build"><option value="rehab">Existing building, fit-out</option><option value="new">New construction</option></select></label>
+          <label>Tenure<select id="own"><option value="lease">Lease</option><option value="own">Buy / own</option></select></label>
+        </div>
+        <label>Extra occupancy costs ($/sq ft/yr, e.g. taxes, CAM, utilities)<input id="opex" type="number" min="0" step="0.5" value="0"></label>
+        <div class="row2" style="align-items:end">
+          <label>Office sq ft per person<input id="sfpp" type="number" min="50" step="10" value="150"></label>
+          <button type="button" class="btn" id="sizeBtn">Size office from headcount</button>
+        </div>
+        <p class="small" style="margin:0">Sq ft per person is a planning assumption, used only by the size button.</p>
+      </fieldset>
       <div class="tp">
-        <h3>Location</h3>
+        <h3>Where it is</h3>
         <figure class="njmap"><svg id="njmap" viewBox="-75 0 450 470" role="img" aria-label="Map of New Jersey showing the selected location"></svg><figcaption class="small" id="mapCap"></figcaption></figure>
       </div>
+    </div>
+    <div class="locgrid">
       <div class="tp">
-        <h3>Facility</h3>
+        <h3>Facility cost estimate</h3>
         <div class="scroll"><table><tbody id="facT"></tbody></table></div>
         <p class="small note" id="facN"></p>
       </div>
-      <div class="tp wide">
-        <h3>Salaries</h3>
+      <div class="tp">
+        <h3>Travel times</h3>
+        <div class="scroll"><table class="tt"><thead><tr><th>To</th><th class="r">By car</th><th class="r">By train</th><th class="r">Live times</th></tr></thead><tbody id="travT"></tbody></table></div>
+        <p class="small note" id="travN"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="staffing" style="border-top:1px solid var(--rule)">
+  <div class="wrap">
+    <h2>Staffing Costs</h2>
+    <p class="small" style="margin:6px 0 0">Salaries only. Excludes benefits, payroll taxes and other employer on-costs.</p>
+    <div class="staffwrap">
+      <fieldset>
+        <legend>New hires in New Jersey</legend>
+        <label>Wage area (BLS, May 2025)<select id="wage"><option value="ny">New York–Newark–Jersey City (most of North &amp; Central NJ)</option><option value="tp">Trenton–Princeton (Mercer County)</option><option value="ph">Philadelphia–Camden–Wilmington (South NJ)</option></select></label>
+        <div class="rhead"><span>Role type</span><span>Hires</span><span>Salary ($)</span><span></span></div>
+        <div class="roles" id="roles"></div>
+        <button type="button" class="btn" id="addRole">Add a role</button>
+        <label>Full-time founders or C-level based in NJ<input id="founders" type="number" min="0" step="1" value="2"></label>
+        <p class="small">Salary fills with the area's mean wage for the role type; type over it to use the company's own figure.</p>
+      </fieldset>
+      <div class="tp">
+        <h3>Salary cost estimate</h3>
         <div class="scroll"><table><thead><tr><th>Role type</th><th class="r">Hires</th><th class="r">Salary each</th><th class="r">Annual total</th></tr></thead><tbody id="salT"></tbody></table></div>
         <p class="small note" id="salN"></p>
       </div>
     </div>
-    <div class="gt"><span>Year-one running cost (salaries and space)</span><span class="num" id="gtV">–</span></div>
+    <div class="gt"><span>Year-one running cost (salaries and rent)</span><span class="num" id="gtV">–</span></div>
     <div class="exp"><button type="button" class="btn fill" id="csvDl">Download CSV</button><button type="button" class="btn" id="csvCp">Copy CSV</button><span class="small" id="csvMsg">Exports the facility and salary tables. Copy CSV pastes straight into Excel or Google Sheets.</span></div>
   </div>
 </section>
+</form>
 
 <section class="band" style="border-top:1px solid var(--rule)">
   <div class="wrap">
@@ -463,6 +488,28 @@ function drawMap(loc){
   $('njmap').innerHTML=states+paths+clab+slab+cities+pin;
   $('mapCap').textContent=reg?`${loc.replace('Region: ','')}: shaded counties`:(loc.includes('County')?`${loc.replace(' (South)','')}`:`${loc}, ${L[2]} County`)+' (approximate location)';
 }
+/* Travel-time model. Car: road km = straight-line km x 1.2, then 6 min + 0.8 min per km, +10 min for a Hudson crossing into Manhattan.
+   Car beyond 30 road km runs at 0.65 min per km. Train: best nearby station (within 30 km). Getting to it: walk (12 min/km) if under 1.5 km, else drive (5 min + 1.2 min per road km) + 5 min to park, 10 min if over 5 km away.
+   Station times are approximate typical scheduled journeys: [name, lat, lon, Manhattan (NY Penn / PATH 33rd St), Newark Penn, Philadelphia 30th St] */
+const DEST=[['Manhattan','New York Penn Station',40.7506,-73.9935,3],['Newark','Newark Penn Station',40.7347,-74.1644,4],['Philadelphia','30th Street Station, Philadelphia',39.9557,-75.182,5]];
+const STNS=[['Newark Penn',40.7347,-74.1644,20,0,75],['Secaucus Junction',40.7612,-74.0757,10,10,90],['Hoboken',40.7351,-74.0275,15,25,110],['Journal Square (PATH)',40.7331,-74.0628,20,15,95],
+['Elizabeth',40.6673,-74.2155,30,8,90],['Rahway',40.6061,-74.2767,40,18,90],['Metropark',40.5682,-74.3297,40,22,60],['Edison',40.5197,-74.4108,50,30,85],['New Brunswick',40.4966,-74.4455,55,35,85],
+['Princeton Junction',40.3165,-74.6237,65,50,60],['Hamilton',40.2553,-74.7041,70,55,55],['Trenton',40.2183,-74.7539,75,60,45],['Summit',40.7167,-74.3575,45,25,105],['Morristown',40.7976,-74.4741,65,45,125],
+['Dover',40.8836,-74.556,85,65,145],['Montclair (Bay Street)',40.8088,-74.2089,40,25,110],['Mountain View',40.914,-74.268,55,35,130],['Paterson',40.9147,-74.1675,45,40,120],['Hackensack (Essex Street)',40.8786,-74.0432,40,35,115],
+['Ramsey Route 17',41.0757,-74.1453,55,50,135],['Red Bank',40.3484,-74.0743,80,60,140],['Long Branch',40.2973,-73.9883,90,75,145],['Bridgewater',40.5594,-74.5517,75,50,125],['High Bridge',40.6668,-74.8957,105,80,150],
+['Burlington Towne Centre (River LINE)',40.0782,-74.8622,115,95,60],['Camden Walter Rand (PATCO)',39.9454,-75.1205,115,100,10],['Woodcrest (PATCO)',39.8706,-75.011,120,105,25],['Lindenwold (PATCO)',39.8336,-74.9978,125,110,25]];
+const km=(a,b,c,d)=>{const R=Math.PI/180,x=(d-b)*R*Math.cos((a+c)/2*R),y=(c-a)*R;return 6371*Math.hypot(x,y)};
+const r5=m=>Math.max(5,Math.round(m/5)*5),hm=m=>{m=r5(m);return m<60?`~${m} min`:`~${Math.floor(m/60)} h${m%60?' '+(m%60)+' min':''}`};
+function travel(loc){
+  const P=LOCXY[loc]||LOCXY['Region: Central NJ'],[la,lo]=P;
+  $('travT').innerHTML=DEST.map(([to,stn,dla,dlo,ix])=>{
+    const rd=km(la,lo,dla,dlo)*1.2,car=6+Math.min(rd,30)*.8+Math.max(rd-30,0)*.65+(to=='Manhattan'?10:0);
+    let best=null;for(const s of STNS){const d=km(la,lo,s[1],s[2]);if(d>30)continue;const acc=d<1.5?d*12:5+d*1.2*1.2+(d>5?10:5),t=acc+s[ix];if(!best||t<best.t)best={t,s:s[0]}}
+    const train=best?`${hm(best.t)}<br><span class="small">via ${esc(best.s)}</span>`:'<span class="small">No practical rail link</span>';
+    const o=la+','+lo,dq=encodeURIComponent(stn);
+    return `<tr><td><b>${to}</b></td><td class="r">${hm(car)}</td><td class="r c">${train}</td><td class="r"><a href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dq}&travelmode=driving" target="_blank" rel="noopener">Car ↗</a><br><a href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dq}&travelmode=transit" target="_blank" rel="noopener">Transit ↗</a></td></tr>`}).join('');
+  $('travN').textContent=`Rough off-peak estimates from ${loc.startsWith('Region')?'the middle of the region':'the approximate location on the map'} to New York Penn Station, Newark Penn Station and Philadelphia 30th Street Station. Car times use distance at typical speeds; train times add the trip to the nearest suitable station to typical NJ Transit, PATH, PATCO, SEPTA or Amtrak journey times. Rush-hour trips take longer: use the live links for exact times.`;
+}
 const T=(fit,why,val,extra)=>({fit,why,val,...extra});
 const PROGS=[
  {id:'emerge',name:'Emerge',kind:'Tax credit',url:'https://www.njeda.gov/emerge',src:'[Web: njeda.gov/emerge, as of 5 Dec 2026]',
@@ -596,22 +643,18 @@ function calc(){
   const sal=pr.roles.reduce((a,r)=>a+r.n*r.s,0),{r,fb}=rent(),space=(r+pr.opex)*pr.sqft,run=sal+space;
   {const S=staff(pr);$('staffLine').textContent=`After the hires: ${S.nj} in NJ, ${S.us-S.nj} elsewhere in the US, ${pr.nonus} outside the US. NJ share ${Math.round(S.share*100)}% of all staff, ${Math.round(S.usShare*100)}% of US staff.`}
   $('yr1').textContent=fmt(run);
-  const segs=[['Salaries',sal,'var(--claret)'],['Space',space,'color-mix(in srgb,var(--ink) 70%,var(--bg))']];
-  const capexSeg=pr.capex?[['CAPEX (one-off)',pr.capex,'color-mix(in srgb,var(--ink) 30%,var(--bg))']]:[];
-  const all=segs.concat(capexSeg),tot=all.reduce((a,s)=>a+s[1],0)||1;
-  $('bar').innerHTML=all.map(s=>`<div title="${s[0]}" style="flex-basis:${s[1]/tot*100}%;background:${s[2]}"></div>`).join('');
+  $('sumT').innerHTML=`<tr><td class="k">Salary costs (per year)</td><td class="r">${fmt(sal)}</td></tr><tr><td class="k">Rental costs (per year)</td><td class="r">${fmt(space)}</td></tr><tr class="tot"><td>Year-one running cost</td><td class="r">${fmt(run)}</td></tr><tr><td colspan="2" style="border:0;padding:10px 0 0"></td></tr><tr class="tot"><td>CAPEX (one-off)</td><td class="r">${pr.capex?fmt(pr.capex):'None planned'}</td></tr>`;
   {const FT={office:'Office',wd:'Warehouse and distribution',mf:'Manufacturing',ht:'R&D / flex'},WA={ny:'New York–Newark–Jersey City',tp:'Trenton–Princeton',ph:'Philadelphia–Camden–Wilmington'};
    const basis=pr.ftype=='office'?(($('cls').value=='a'?'Class A':'All classes')+' asking rent'):'Weighted net asking rent ('+({wd:'warehouse/distribution',mf:'manufacturing',ht:'R&D/flex'})[pr.ftype]+')';
    const rows=[['Facility type',FT[pr.ftype]],['Location',pr.loc],['Size',pr.sqft.toLocaleString('en-US')+' sq ft'],[basis,'$'+r.toFixed(2)+' /sq ft/yr'+(fb?' (region average)':'')],['Extra occupancy costs','$'+pr.opex.toFixed(2)+' /sq ft/yr'],['Tenure',pr.own=='own'?'Buy / own':'Lease'],['Building',pr.build=='new'?'New construction':'Existing building, fit-out']];
-   $('facT').innerHTML=rows.map(x=>`<tr><td class="k">${esc(x[0])}</td><td class="v">${esc(x[1])}</td></tr>`).join('')+`<tr class="tot"><td>Annual space cost</td><td class="r">${fmt(space)}</td></tr>`+(pr.capex?`<tr><td class="k">CAPEX in NJ (one-off)</td><td class="r">${fmt(pr.capex)}</td></tr>`:'');
+   $('facT').innerHTML=rows.map(x=>`<tr><td class="k">${esc(x[0])}</td><td class="v">${esc(x[1])}</td></tr>`).join('')+`<tr class="tot"><td>Annual rental cost</td><td class="r">${fmt(space)}</td></tr>`+(pr.capex?`<tr><td class="k">CAPEX in NJ (one-off)</td><td class="r">${fmt(pr.capex)}</td></tr>`:'');
    $('facN').textContent=`Rent: Cushman & Wakefield, Q3 2026. ${pr.ftype=='office'?'The report does not say whether office rents are gross or net.':'Industrial rents are net, so taxes and CAM are extra.'}${pr.own=='own'?' Tenure is set to own, but the estimate still uses asking rent as a proxy for occupancy cost.':''}`;
    const rs=[...$('roles').children].map(d=>({n:ROLES[+d.children[0].value][0],h:+d.children[1].value||0,s:+d.children[2].value||0,own:d.children[2].dataset.auto!='1'})).filter(x=>x.h>0);
    $('salT').innerHTML=(rs.length?rs.map(x=>`<tr><td>${esc(x.n)}${x.own?' <span class="small">(company figure)</span>':''}</td><td class="r">${x.h}</td><td class="r">${fmt(x.s)}</td><td class="r">${fmt(x.h*x.s)}</td></tr>`).join(''):'<tr><td colspan="4" class="small">No hires entered.</td></tr>')+`<tr class="tot"><td>Total</td><td class="r">${pr.jobs}</td><td class="r">${pr.jobs?fmt(sal/pr.jobs)+' avg':''}</td><td class="r">${fmt(sal)}</td></tr>`;
    $('salN').textContent=`Salaries default to the BLS mean wage for the role type, ${WA[$('wage').value]} area, May 2025 (hourly mean × 2,080 hours). Rows marked "company figure" use an amount typed in.`;
    $('gtV').textContent=fmt(run);}
   drawMap(pr.loc);
-  $('legend').innerHTML=all.map(s=>`<div><span><i class="sw" style="background:${s[2]}"></i>${s[0]}</span><b class="num">${fmt(s[1])}</b></div>`).join('')+
-    `<div><span>Rent used</span><b class="num">$${r.toFixed(2)}/sq ft${fb?' (region avg)':''}</b></div><div><span>Year one incl. CAPEX</span><b class="num">${fmt(run+pr.capex)}</b></div>`;
+  travel(pr.loc);
   const res=PROGS.map(g=>({g,...g.test(pr)})).sort((a,b)=>ORDER[a.fit]-ORDER[b.fit]);
   const shown=res.filter(x=>x.fit!='no'||(['film','flpc','digital','post'].includes(x.g.id)&&x.why.length)||['emerge','nextmfg','nol','angelmatch','angelcredit','evergreen'].includes(x.g.id));
   const nYes=res.filter(x=>x.fit=='yes').length,nMay=res.filter(x=>x.fit=='maybe').length;
@@ -690,7 +733,7 @@ $('sizeBtn').onclick=()=>{const p=read();$('sqft').value=Math.round(p.jobs*(+$('
 function boot(){
   $('roles').innerHTML='';SAMPLE_ROLES.forEach(([i,n])=>roleRow(i,n));
   ftype='office';[...$('ftype').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v=='office'));
-  $('sector').value='ls';fillLoc();months();dep();setView();calc();
+  $('sector').value='ls';$('loc').innerHTML='';fillLoc();months();dep();setView();calc();
 }
 $('resetBtn').onclick=()=>setTimeout(boot,0);
 boot();
