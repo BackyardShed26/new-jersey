@@ -434,17 +434,6 @@ const PROGS=[
   what:'Free co-working in Jersey City and a 6-month business immersion programme for established international companies, run by SOSA for NJEDA.',
   rules:['For international companies scaling in the US','First cohort applications closed on 15 June 2026','Watch for the next cohort'],
   test(p){if(p.hq=='us')return T('no',['For companies from outside the US'],null);if(p.parent=='has')return T('closed',['Already has a US entity; check it still counts as international for the next cohort','Applications for the current cohort are closed'],null);return T('closed',['International company: a strong fit for the next cohort','Applications for the current cohort are closed'],null)}},
- {id:'accel',name:'NJ Accelerate',kind:'Rent grant and loans',url:'https://www.njeda.gov/njaccelerate/',src:'[Web: njeda.gov/njaccelerate, as of 5 Dec 2026]',
-  what:'For graduates of NJEDA-approved accelerators: 1:1 rent match for up to 6 months, capped at $25,000, plus up to $250,000 in convertible notes with warrants.',
-  rules:['Must graduate from an approved accelerator','Rent at an NJ Accelerate approved workspace','Latest window closed on 19 September 2026'],
-  test(p){return T(p.tech>0||p.targ?'closed':'no',['Window closed on 19 September 2026','Only for graduates of approved accelerators'],null)}},
- {id:'ignite',name:'NJ Ignite',kind:'Rent grant',url:'https://njeda.gov/njignite',src:'[Web: njeda.gov/njignite, as of 5 Dec 2026]',
-  what:'Grants covering 2, 4 or 6 months of rent for early-stage technology and life sciences companies in approved collaborative workspaces.',
-  rules:['Early-stage tech or life sciences company','Space at an approved collaborative workspace; the workspace and company apply together','Must stay at least as many months as the months supported'],
-  test(p){const w=[];let fit='maybe';if(p.tech<1&&p.sec[0]!='ce'){fit='no';w.push('Tech and life sciences only')}
-    if(p.ftype!='office'){fit='no';w.push('Co-working office space only')}
-    if(fit=='maybe')w.push('Fits a first desk in co-working before a full lease; check funding is still available');
-    return T(fit,w,null)}},
  {id:'sblg',name:'Small Business Lease Grant',kind:'Grant',url:'https://www.njeda.gov/small-business-lease-grant-program/',src:'[Web: njeda.gov/small-business-lease-grant-program; Small Business Lease Grant NOFA, Apr 2026]',
   what:'Two grants, each 20% of the annual lease payment, for small businesses leasing new or additional space.',
   rules:['Meets the SBA small business definition for its NAICS code','New lease or expansion of more than 250 sq ft, at least partly at street level (first floor)','Commit to the space for at least 5 years'],
