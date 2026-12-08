@@ -2,7 +2,7 @@
 
 An interactive page for companies considering an office, warehouse, manufacturing or R&D facility in New Jersey. It estimates year-one running costs, matches current NJEDA programmes against their eligibility rules (without estimating award values), and points to relevant events on the NJ Business Events Directory.
 
-Prepared by Choose New Jersey, UK & Ireland. This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.
+This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.
 
 ## Files
 

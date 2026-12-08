@@ -46,8 +46,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <header class="band top">
   <div class="wrap">
     <div>
-      <h1 id="headline">Setting up in New Jersey: cost and state support</h1>
-      <p>Enter the plan for an office, warehouse or plant. The page estimates year-one running costs and matches current NJEDA programmes, with the rules that decide eligibility. Prepared by Choose New Jersey, UK &amp; Ireland.</p>
+      <h1 id="headline">New Jersey Budgeting Tool</h1>
+      <p>This tool allows you to budget for your first year in New Jersey. Enter the team size and roles, facility location, type and size. It also suggests possible NJEDA programs to consider.</p>
       <p class="disc">This tool is for information purposes only and should not be construed as legal, financial, accounting or tax advice.</p>
     </div>
     <div class="views">
@@ -99,7 +99,6 @@ fieldset[hidden]{display:none}
 <main class="band">
   <div class="wrap main">
     <div class="inputs">
-      <p class="small" id="sampleNote">Opens with a sample company (a UK medtech, 25 staff, Central NJ office). Replace with the prospect's numbers.</p>
       <fieldset>
         <legend>Company</legend>
         <div class="row2">
@@ -663,7 +662,6 @@ function calc(){
   $('incl').textContent='NJEDA programmes matched to this plan';
   $('incBars').innerHTML=top.length?top.map(x=>`<li><b>${esc(x.g.name.split(' (')[0])}</b> <span class="small">${LABEL[x.fit]} · ${esc(x.g.kind)}</span></li>`).join(''):'<li class="small">No programme is a fit on these figures yet.</li>';
   $('progHead').textContent=`${nYes} likely ${nYes==1?'fit':'fits'} and ${nMay} to check for ${pr.co}.`;
-  $('headline').textContent=`${pr.co} in New Jersey: about ${short(run)} a year to run`;
   $('progs').innerHTML=shown.map(x=>`<article class="card"><div><span class="chip f-${x.fit}">${LABEL[x.fit]}</span> <span class="small">${esc(x.g.kind)}</span></div>
     <h3><a href="${x.g.url}" target="_blank" rel="noopener" title="Open on njeda.gov">${esc(x.g.name)}</a></h3><p style="margin:0;font-size:15px">${esc(x.g.what)}</p>
     ${x.why.length?`<div class="why">${x.why.map(esc).join('. ')}.</div>`:''}
