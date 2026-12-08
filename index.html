@@ -110,7 +110,7 @@ fieldset[hidden]{display:none}
           <label>Years since founded<input id="age" type="number" min="0" step="1" value="6"></label>
           <label>Revenue, last 12 months ($)<input id="rev" type="number" min="0" step="10000" value="2500000"></label>
         </div>
-        <label>US parent company<select id="parent"><option value="will">Will set one up</option><option value="has">Already has one</option><option value="no">No US parent (NJ is a branch, or the US entity is the top company)</option></select></label>
+        <label>US parent company<select id="parent"><option value="has">Already have one</option><option value="will" selected>Will set one up</option><option value="no">No, and not intending to set one up</option></select></label>
         <h3 style="font-size:16px;margin-top:4px">Staff today, before the NJ hires</h3>
         <div class="row3">
           <label>Outside the US<input id="nonus" type="number" min="0" step="1" value="40"></label>
@@ -272,7 +272,7 @@ body.notes .notes-only{display:block}
         <p class="small" style="margin:0">Sq ft per person is a planning assumption, used only by the size button.</p>
       </fieldset>
       <div class="tp">
-        <h3>Where it is</h3>
+        <h3>Where it is in NJ</h3>
         <figure class="njmap"><svg id="njmap" viewBox="-75 0 450 470" role="img" aria-label="Map of New Jersey showing the selected location"></svg><figcaption class="small" id="mapCap"></figcaption></figure>
       </div>
     </div>
@@ -563,7 +563,7 @@ const PROGS=[
  {id:'evergreen',name:'NJ Innovation Evergreen Fund',kind:'Co-investment (equity)',url:'https://www.njeda.gov/evergreen',src:'[Doc: NJ-Innovation-Evergreen-Fund-Investment-FAQ-7.6.2026-1-1.pdf]',
   what:'NJEDA co-invests alongside a certified Qualified Venture Firm, from $100,000 up to $10 million ($12.5 million for NJ university IP, spin-outs or M/WBE).',
   rules:['The venture firm applies; the company cannot apply alone','Principal operations in NJ: 50% of staff or payroll in NJ, or NJ HQ with the largest share of US staff','Targeted industry and a high-growth test (25% annual growth in revenue, customers or valuation)','The venture firm must at least match the NJEDA amount','Must keep principal operations in NJ through the compliance period, at least 5 years'],
-  test(p){const w=[];let fit='yes';const S=staff(p),tot=S.tot,share=S.share;
+  test(p){if(p.parent=='no')return T('no',['No US parent company planned, which rules out an Evergreen Fund investment'],null);const w=[];let fit='yes';const S=staff(p),tot=S.tot,share=S.share;
     if(!p.raise||p.instr=='debt'){fit='no';w.push('No equity round planned')}
     if(p.lead!='vc'){if(fit=='yes')fit='maybe';w.push('Needs a lead that is, or becomes, a Qualified Venture Firm')}
     if(!p.targ){fit='no';w.push('Not a targeted industry')}
@@ -710,7 +710,7 @@ $('csvDl').onclick=async()=>{const data='﻿'+costCSV();
   try{const u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=csvName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('csvMsg').textContent='CSV downloaded.'}catch(e){$('csvMsg').textContent='Download blocked here. Use Copy CSV instead.'}};
 $('csvCp').onclick=async()=>{try{await navigator.clipboard.writeText(costCSV(true));$('csvMsg').textContent='Copied. Paste into Excel or Google Sheets.'}catch(e){$('csvMsg').textContent='Copy was blocked by the browser.'}};
 function summary(){
-  const L=last,p=L.pr;const o=[`${p.co}: New Jersey setup summary (estimates)`,``,`Staff: ${p.nonus} outside the US, ${p.usother} US not in NJ, ${p.usnj} in NJ today; US parent: ${({will:'will set one up',has:'yes',no:'no'})[p.parent]}`,`Plan: ${p.jobs} NJ hires, ${p.sqft.toLocaleString()} sq ft ${({office:'office',wd:'warehouse',mf:'manufacturing',ht:'R&D/flex'})[p.ftype]} at ${p.loc}, sector: ${p.sec[1]}`,
+  const L=last,p=L.pr;const o=[`${p.co}: New Jersey setup summary (estimates)`,``,`Staff: ${p.nonus} outside the US, ${p.usother} US not in NJ, ${p.usnj} in NJ today; US parent: ${({will:'will set one up',has:'already has one',no:'no, and not intending to set one up'})[p.parent]}`,`Plan: ${p.jobs} NJ hires, ${p.sqft.toLocaleString()} sq ft ${({office:'office',wd:'warehouse',mf:'manufacturing',ht:'R&D/flex'})[p.ftype]} at ${p.loc}, sector: ${p.sec[1]}`,
   `Year-one running cost: ${fmt(L.run)} (salaries ${fmt(L.sal)}, space ${fmt(L.space)} at $${L.r.toFixed(2)}/sq ft)`,p.capex?`CAPEX: ${fmt(p.capex)}`:'',``,`Programmes:`];
   L.res.forEach(x=>o.push(`- ${x.g.name}: ${LABEL[x.fit]}${x.why.length?'. '+x.why.join('; '):''}`));
   o.push('',`Events: ${p.visit?'visit '+L.mName+'; ':''}directory tabs ${L.tabs.join(', ')}: https://jersey-event-scout.lovable.app/`,'','Sources: NJEDA (checked 5 Dec 2026); Cushman & Wakefield Q3 2026; BLS OEWS May 2025.','',DISC);
